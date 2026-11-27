@@ -10,7 +10,7 @@ import { forgeStore, keys } from '../storage/kvs';
 import type { AppCtx, ProjectRef } from '../domain/context';
 import { getImportRecord, listImports } from '../domain/importer';
 import { getIssueBcf } from '../domain/issue';
-import { NO_DISCIPLINE, NO_STOREY, filterIssues, loadBcfIssues, summarize } from '../domain/overview';
+import { NO_DISCIPLINE, NO_STOREY, filterIssues, latestRound, loadBcfIssues, previousRound, summarize } from '../domain/overview';
 import { parseImportedComment } from '../domain/mapping';
 import { createCoordinationReport } from './report';
 
@@ -198,9 +198,9 @@ export async function compareCoordinationRounds(payload: RovoPayload): Promise<s
     const ctx = await resolveProject(payload);
     const id = str(payload.importId);
     const imports = await listImports(ctx);
-    const rec = id ? await getImportRecord(ctx, id) : imports.find((r) => r.status === 'done') ?? imports[0];
+    const rec = id ? await getImportRecord(ctx, id) : latestRound(imports);
     if (!rec) return `Project ${ctx.project.key} has no BCF import rounds yet.`;
-    const prev = imports[imports.findIndex((r) => r.importId === rec.importId) + 1];
+    const prev = previousRound(imports, rec);
     const c = rec.counts;
     return [
       `Round ${rec.importId}: ${rec.fileName} imported ${rec.at.slice(0, 16).replace('T', ' ')} UTC (BCF ${rec.bcfVersion}, ${rec.totalTopics} topics).`,

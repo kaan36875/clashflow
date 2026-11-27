@@ -60,6 +60,8 @@ describe('Rovo actions', () => {
     h.fake = fake;
     await runImport(fake, h.store as MemoryStore, demo('round-1.bcfzip'), 'round-1.bcfzip');
     await runImport(fake, h.store as MemoryStore, demo('round-2.bcfzip'), 'round-2.bcfzip');
+    // Re-importing the same file changes nothing and must not count as a new round.
+    await runImport(fake, h.store as MemoryStore, demo('round-2.bcfzip'), 'round-2.bcfzip');
   });
 
   it('search: open Level 3 clashes, flexible storey wording, keys only from Jira', async () => {

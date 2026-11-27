@@ -73,8 +73,25 @@ export function sortStoreys(list: Iterable<string>): string[] {
   });
 }
 
+const changed = (r: ImportRecord): boolean => r.counts.new + r.counts.updated + r.counts.resolved + r.counts.closed > 0;
+
+/**
+ * The latest coordination round: the newest finished import that changed something.
+ * Re-importing the same file (all topics unchanged) is not a new round.
+ */
+export function latestRound(imports: ImportRecord[]): ImportRecord | undefined {
+  const done = imports.filter((r) => r.status === 'done');
+  return done.find(changed) ?? done[0] ?? imports[0];
+}
+
+/** The round before `rec`, skipping re-imports that changed nothing. */
+export function previousRound(imports: ImportRecord[], rec: ImportRecord): ImportRecord | undefined {
+  const older = imports.slice(imports.findIndex((r) => r.importId === rec.importId) + 1).filter((r) => r.status === 'done');
+  return older.find(changed) ?? older[0];
+}
+
 export function summarize(projectKey: string, issues: OverviewIssue[], imports: ImportRecord[], truncated = false): Overview {
-  const latest = imports.find((r) => r.status === 'done') ?? imports[0];
+  const latest = latestRound(imports);
   const matrix: Record<string, Record<string, MatrixCell>> = {};
   const disciplines = new Set<string>();
   for (const i of issues) {
