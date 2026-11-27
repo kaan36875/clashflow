@@ -1,6 +1,5 @@
 app:
-  # Replaced by `forge register` (see README → Deploy).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/cf8c1a46-901e-451b-b19c-746e792bf224
   runtime:
     name: nodejs24.x
     memoryMB: 512
@@ -68,7 +67,8 @@ modules:
   rovo:agent:
     - key: coordination-agent
       name: BIM Coordination Assistant
-      description: Answers questions about BIM coordination issues (BCF clashes) tracked in Jira and writes coordination meeting reports in Confluence.
+      description: Answers questions about BIM coordination issues (BCF clashes)
+        tracked in Jira and writes coordination meeting reports in Confluence.
       icon: resource:project-page;icon.svg
       prompt: resource:agent;prompt.txt
       conversationStarters:
@@ -87,7 +87,9 @@ modules:
       name: Search BCF issues
       function: fn-search
       actionVerb: GET
-      description: Finds Jira issues imported from BCF files, filtered by storey, discipline, status, topic type, assignee or date. Returns issue keys with storey, discipline, status, assignee, age and due date.
+      description: Finds Jira issues imported from BCF files, filtered by storey,
+        discipline, status, topic type, assignee or date. Returns issue keys
+        with storey, discipline, status, assignee, age and due date.
       inputs:
         projectKey:
           title: Project key
@@ -98,12 +100,14 @@ modules:
           title: Storey
           type: string
           required: false
-          description: Building storey in the user's words, e.g. "Level 3", "L03" or "3. kat". Matched flexibly against storeys that exist.
+          description: Building storey in the user's words, e.g. "Level 3", "L03" or "3.
+            kat". Matched flexibly against storeys that exist.
         discipline:
           title: Discipline
           type: string
           required: false
-          description: Discipline or discipline pair, e.g. Structural, MEP, Architectural, "Structural × MEP", "structure-MEP".
+          description: Discipline or discipline pair, e.g. Structural, MEP, Architectural,
+            "Structural × MEP", "structure-MEP".
         status:
           title: Status
           type: string
@@ -123,7 +127,8 @@ modules:
           title: Since
           type: string
           required: false
-          description: ISO date (YYYY-MM-DD). Only issues created or updated on or after this date.
+          description: ISO date (YYYY-MM-DD). Only issues created or updated on or after
+            this date.
         limit:
           title: Limit
           type: integer
@@ -134,7 +139,9 @@ modules:
       name: Get BCF issue context
       function: fn-issue-context
       actionVerb: GET
-      description: Returns the full BCF context of one Jira issue - storey, discipline, IFC elements, viewpoint, latest comments and revision history.
+      description: Returns the full BCF context of one Jira issue - storey,
+        discipline, IFC elements, viewpoint, latest comments and revision
+        history.
       inputs:
         issueKey:
           title: Issue key
@@ -146,7 +153,9 @@ modules:
       name: Summarize coordination status
       function: fn-summary
       actionVerb: GET
-      description: Counts BCF issues by storey and discipline, open versus done, overdue, and new since a date. Also lists the storeys and disciplines that exist in the project.
+      description: Counts BCF issues by storey and discipline, open versus done,
+        overdue, and new since a date. Also lists the storeys and disciplines
+        that exist in the project.
       inputs:
         projectKey:
           title: Project key
@@ -163,7 +172,8 @@ modules:
       name: Compare coordination rounds
       function: fn-compare-rounds
       actionVerb: GET
-      description: Explains what changed in a BCF import round compared with the previous one - new, updated, resolved and closed topics with issue keys.
+      description: Explains what changed in a BCF import round compared with the
+        previous one - new, updated, resolved and closed topics with issue keys.
       inputs:
         projectKey:
           title: Project key
@@ -180,7 +190,9 @@ modules:
       name: Create coordination report
       function: fn-report
       actionVerb: CREATE
-      description: Creates a Confluence page summarising the current BIM coordination status, with tables of new, resolved and overdue issues and a live Jira issue list. Returns the page URL.
+      description: Creates a Confluence page summarising the current BIM coordination
+        status, with tables of new, resolved and overdue issues and a live Jira
+        issue list. Returns the page URL.
       inputs:
         projectKey:
           title: Project key
