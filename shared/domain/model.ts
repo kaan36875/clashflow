@@ -9,6 +9,8 @@ import type { CameraSummary, PlanTopic, Settings, TopicPayload } from './guards'
 export const PROPERTY_KEY = 'bcf';
 export const COMMENTS_PROPERTY_KEY = 'bcf-comments';
 export const BCF_LABEL = 'bcf';
+/** Project property mirroring recent import rounds, readable from every installation (Jira and Confluence storage are separate). */
+export const ROUNDS_PROPERTY_KEY = 'clashflow-rounds';
 export const MAX_PROPERTY_BYTES = 30 * 1024;
 
 export type StatusCategory = 'new' | 'indeterminate' | 'done';

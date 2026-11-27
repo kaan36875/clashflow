@@ -162,6 +162,15 @@ export async function getIssueProperty<T>(c: RestClient, idOrKey: string, key: s
   return r?.value;
 }
 
+export async function setProjectProperty(c: RestClient, projectIdOrKey: string, key: string, value: unknown): Promise<void> {
+  await c.put(route`/rest/api/3/project/${projectIdOrKey}/properties/${key}`, value);
+}
+
+export async function getProjectProperty<T>(c: RestClient, projectIdOrKey: string, key: string): Promise<T | undefined> {
+  const r = await c.maybe<{ key: string; value: T }>(route`/rest/api/3/project/${projectIdOrKey}/properties/${key}`);
+  return r?.value;
+}
+
 export interface JiraComment {
   id: string;
   author?: JiraUserRef;

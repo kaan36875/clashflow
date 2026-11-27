@@ -6,7 +6,10 @@ import type { ApplyItem, PlanTopic, Settings, TopicPayload } from '../../shared/
 import {
   BCF_LABEL,
   COMMENTS_PROPERTY_KEY,
+  MAX_PROPERTY_BYTES,
   PROPERTY_KEY,
+  ROUNDS_PROPERTY_KEY,
+  jsonBytes,
   datePart,
   jiraLabelsFor,
   jiraPriorityFor,
@@ -24,16 +27,18 @@ import {
   createIssue,
   editIssue,
   getIssue,
+  getProjectProperty,
   jqlString,
   searchAll,
   searchJql,
   setIssueProperty,
+  setProjectProperty,
   transitionToCategory,
   type JiraIssue,
 } from '../jira/issues';
 import { keys } from '../storage/kvs';
 import { loadSettings, priorityNameSet, resolveIssueTypeId, UserResolver, type AppCtx } from './context';
-import type { ApplyResult, ImportRecord, IssueRef } from '../../shared/domain/contract';
+import type { ApplyResult, ImportListItem, ImportRecord, IssueRef } from '../../shared/domain/contract';
 import { buildProperty, commentAdf, createFields, descriptionAdf, descriptionText, historyEntry, type CreateContext } from './mapping';
 
 export type { ImportRecord, ApplyResult, IssueRef } from '../../shared/domain/contract';
@@ -190,13 +195,62 @@ export async function startImport(
 }
 
 export async function getImportRecord(ctx: AppCtx, importId: string): Promise<ImportRecord | undefined> {
-  return ctx.store.get<ImportRecord>(keys.importRecord(ctx.project.id, importId));
+  return (
+    (await ctx.store.get<ImportRecord>(keys.importRecord(ctx.project.id, importId))) ??
+    (await listImports(ctx)).find((r) => r.importId === importId)
+  );
 }
 
-export async function listImports(ctx: AppCtx): Promise<ImportRecord[]> {
+async function listImportsLocal(ctx: AppCtx): Promise<ImportRecord[]> {
   const ids = (await ctx.store.get<string[]>(keys.imports(ctx.project.id))) ?? [];
   const recs = await ctx.store.getMany<ImportRecord>(ids.map((id) => keys.importRecord(ctx.project.id, id)));
   return ids.map((id) => recs.get(keys.importRecord(ctx.project.id, id))).filter((r): r is ImportRecord => !!r);
+}
+
+/**
+ * Import rounds, newest first. Forge storage is per installation, so when the
+ * Rovo agent runs in the Confluence installation the Jira-side KVS is empty:
+ * fall back to the rounds mirrored on the Jira project property.
+ */
+export async function listImports(ctx: AppCtx): Promise<ImportRecord[]> {
+  const local = await listImportsLocal(ctx);
+  if (local.length > 0) return local;
+  try {
+    const mirrored = await getProjectProperty<{ schema: 1; rounds: ImportRecord[] }>(ctx.jira, ctx.project.id, ROUNDS_PROPERTY_KEY);
+    return mirrored?.rounds ?? [];
+  } catch {
+    return [];
+  }
+}
+
+const capList = (l: ImportListItem[], n: number): ImportListItem[] =>
+  l.slice(0, n).map((i) => ({ ...i, title: i.title.slice(0, 100), ...(i.detail ? { detail: i.detail.slice(0, 80) } : {}) }));
+
+export function compactRecord(r: ImportRecord, cap: number): ImportRecord {
+  return {
+    ...r,
+    created: capList(r.created, cap),
+    updated: capList(r.updated, cap),
+    resolved: capList(r.resolved, cap),
+    closed: capList(r.closed, cap),
+    failures: r.failures.slice(0, 3).map((f) => ({ ...f, error: f.error.slice(0, 120) })),
+    unmappedUsers: r.unmappedUsers.slice(0, 10),
+  };
+}
+
+/** Mirrors the latest rounds onto a Jira project property (≤ 30 KB). Failures are logged, never fatal. */
+export async function publishRounds(ctx: AppCtx): Promise<void> {
+  const local = await listImportsLocal(ctx);
+  for (const [count, cap] of [[5, 40], [4, 25], [3, 15], [2, 10], [1, 10]] as const) {
+    const value = { schema: 1 as const, rounds: local.slice(0, count).map((r) => compactRecord(r, cap)) };
+    if (jsonBytes(value) > MAX_PROPERTY_BYTES) continue;
+    try {
+      await setProjectProperty(ctx.appJira ?? ctx.jira, ctx.project.id, ROUNDS_PROPERTY_KEY, value);
+    } catch (e) {
+      console.warn('Could not mirror import rounds to the project property', e);
+    }
+    return;
+  }
 }
 
 interface ApplyEnv {
@@ -436,5 +490,6 @@ export async function finishImport(
   record.status = 'done';
   record.finishedAt = new Date().toISOString();
   await ctx.store.set(keys.importRecord(ctx.project.id, input.importId), record);
+  await publishRounds(ctx);
   return record;
 }

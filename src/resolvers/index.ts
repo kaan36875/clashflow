@@ -19,7 +19,7 @@ import {
   StartImportSchema,
   UploadAttachmentSchema,
 } from '../../shared/domain/guards';
-import { confluenceAsUser, jiraAsUser } from '../jira/client';
+import { confluenceAsUser, jiraAsApp, jiraAsUser } from '../jira/client';
 import { UserFacingError, toError } from './errors';
 import { forgeStore, keys } from '../storage/kvs';
 import type { AppCtx, ProjectRef } from '../domain/context';
@@ -48,6 +48,7 @@ function projectFrom(context: ForgeContext): ProjectRef {
 function appCtx(context: ForgeContext): AppCtx {
   return {
     jira: jiraAsUser(),
+    appJira: jiraAsApp(),
     store: forgeStore,
     project: projectFrom(context),
     ...(context.accountId ? { accountId: context.accountId } : {}),

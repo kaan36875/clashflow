@@ -123,6 +123,20 @@ describe('Rovo actions', () => {
     expect(h.pages.at(-1)!.body).toContain('Open issues by storey and discipline');
   });
 
+  it('still sees import rounds when called from the Confluence installation (empty Jira-side storage)', async () => {
+    const store = h.store as MemoryStore;
+    const saved = new Map(store.data);
+    store.data.clear();
+    try {
+      const out = await compareCoordinationRounds(ctx);
+      expect(out).toContain('round-2.bcfzip');
+      expect(out).toMatch(/Counts: 4 new/);
+      expect(await summarizeCoordinationStatus(ctx)).toContain('NEW IN THIS ROUND: 4');
+    } finally {
+      for (const [k, v] of saved) store.data.set(k, v);
+    }
+  });
+
   it('falls back to the last imported project and reports unknown projects', async () => {
     expect(await summarizeCoordinationStatus({})).toMatch(/Project HVMC/);
     expect(await summarizeCoordinationStatus({ projectKey: 'NOPE' })).toContain('ERROR: Project "NOPE" was not found');

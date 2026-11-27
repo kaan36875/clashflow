@@ -78,7 +78,7 @@ describe('import flow against a fake Jira', () => {
     expect(second.entries.every((e) => !e.refresh)).toBe(true);
     expect(fake.issues.size).toBe(25);
     expect(second.record.counts).toMatchObject({ new: 0, updated: 0, unchanged: 25 });
-    expect(fake.calls.slice(before).filter((c) => c.startsWith('PUT') || c.includes('/comment') || c.includes('bulk'))).toEqual([]);
+    expect(fake.calls.slice(before).filter((c) => (c.startsWith('PUT') && !c.includes('/project/')) || c.includes('/comment') || c.includes('bulk'))).toEqual([]);
   });
 
   it('uses the KVS mapping even when the JQL index lags behind', async () => {

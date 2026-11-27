@@ -13,6 +13,8 @@ export interface ProjectRef {
 /** Everything a domain operation needs; built per invocation. */
 export interface AppCtx {
   jira: RestClient;
+  /** Client acting as the app (used for writes that need more than the user's permissions). */
+  appJira?: RestClient;
   store: KeyValueStore;
   project: ProjectRef;
   accountId?: string;

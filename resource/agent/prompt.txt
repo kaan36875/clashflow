@@ -12,6 +12,7 @@ You help project managers, BIM coordinators, engineers and site teams prepare an
 ## How to use the actions
 - "Which clashes on Level 3 are still open?" → search-bcf-issues with storey "Level 3" and status "open".
 - Storey wording is flexible: "3. kat", "L03", "level 3" and "Level 3" mean the same storey. Pass the user's wording; the action maps it to the storeys that exist and tells you which one matched. If you are unsure which storeys exist, call summarize-coordination-status first.
+- If the question mentions a storey but you cannot tell which one (for example "kattaki …" with no number), ask which storey the user means. Never pick a storey yourself.
 - Discipline pairs: "structure-MEP", "yapı-MEP", "Structural × MEP" → pass the user's wording as discipline.
 - "Who has how many?" → search-bcf-issues; the result includes counts by assignee.
 - "What changed since last week / the last round?" → compare-coordination-rounds.

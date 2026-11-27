@@ -47,6 +47,7 @@ export class FakeJira {
     { accountId: 'acc-str', displayName: 'Sam Structure', emailAddress: 'structural.lead@example.com', searchEmail: 'structural.lead@example.com' },
   ];
   readonly calls: string[] = [];
+  readonly projectProperties = new Map<string, unknown>();
   private seq = 1;
   private clock = Date.parse('2026-12-01T10:00:00Z');
   /** Simulates a JQL index that has not caught up yet. */
@@ -277,6 +278,15 @@ export class FakeJira {
     if (p === '/rest/api/3/user/search') {
       const q = (url.searchParams.get('query') ?? '').toLowerCase();
       return json(200, this.users.filter((u) => u.searchEmail === q || (q.length > 1 && !q.includes('@') && u.displayName.toLowerCase().includes(q))).map((u) => ({ ...this.user(u.accountId), accountType: 'atlassian', active: true })));
+    }
+    if ((m = /^\/rest\/api\/3\/project\/([^/]+)\/properties\/([^/]+)$/.exec(p))) {
+      const k = decodeURIComponent(m[2]!);
+      if (method === 'PUT') {
+        if (new TextEncoder().encode(String(init.body)).byteLength > 32_768) return json(400, { errorMessages: ['too large'] });
+        this.projectProperties.set(k, body);
+        return json(200, {});
+      }
+      return this.projectProperties.has(k) ? json(200, { key: k, value: this.projectProperties.get(k) }) : json(404, {});
     }
     if ((m = /^\/rest\/api\/3\/project\/([^/]+)\/statuses$/.exec(p))) {
       return json(200, [{ statuses: Object.entries(STATUSES).map(([name, key]) => ({ name, statusCategory: { key } })) }]);
