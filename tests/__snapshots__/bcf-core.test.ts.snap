@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`readBcf: buildingSMART test cases > reads v21-component-selection.bcf 1`] = `
+{
+  "topics": 1,
+  "version": "2.1",
+  "warnings": [],
+}
+`;
+
+exports[`readBcf: buildingSMART test cases > reads v21-maximum-information.bcf 1`] = `
+{
+  "topics": 2,
+  "version": "2.1",
+  "warnings": [],
+}
+`;
+
+exports[`readBcf: buildingSMART test cases > reads v21-minimum-information.bcf 1`] = `
+{
+  "topics": 1,
+  "version": "2.1",
+  "warnings": [],
+}
+`;
+
+exports[`readBcf: buildingSMART test cases > reads v21-orthogonal-camera.bcf 1`] = `
+{
+  "topics": 1,
+  "version": "2.1",
+  "warnings": [],
+}
+`;
+
+exports[`readBcf: buildingSMART test cases > reads v21-perspective-camera.bcf 1`] = `
+{
+  "topics": 1,
+  "version": "2.1",
+  "warnings": [],
+}
+`;
+
+exports[`readBcf: buildingSMART test cases > reads v30-labels.bcf 1`] = `
+{
+  "topics": 1,
+  "version": "3.0",
+  "warnings": [],
+}
+`;

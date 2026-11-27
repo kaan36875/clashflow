@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.bcf binary
+*.bcfzip binary
+*.png binary
+*.wasm binary

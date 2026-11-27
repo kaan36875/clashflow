@@ -1,0 +1,8 @@
+node_modules/
+static/node_modules/
+static/dist/
+coverage/
+.env
+*.log
+.DS_Store
+fixtures/tmp/
