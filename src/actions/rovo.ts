@@ -151,7 +151,7 @@ export async function summarizeCoordinationStatus(payload: RovoPayload): Promise
     const out = [
       `Project ${ov.projectKey}: ${ov.total} BCF issues — ${ov.open} to do, ${ov.inProgress} in progress, ${ov.done} done, ${ov.overdue} overdue.`,
       ov.latestImport
-        ? `Latest round: ${ov.latestImport.fileName} on ${ov.latestImport.at.slice(0, 10)} — ${ov.newThisRound} new, ${ov.resolvedThisRound} resolved/closed.`
+        ? `Latest coordination round: ${ov.latestImport.fileName} imported ${ov.latestImport.at.slice(0, 10)}. NEW IN THIS ROUND: ${ov.newThisRound}. RESOLVED/CLOSED IN THIS ROUND: ${ov.resolvedThisRound}. (Use these numbers for "new this week / this round".)`
         : 'No import rounds recorded.',
       `Storeys in this project: ${ov.storeys.join(', ')}.`,
       `Disciplines: ${ov.disciplines.join(', ')}.`,
@@ -169,7 +169,7 @@ export async function summarizeCoordinationStatus(payload: RovoPayload): Promise
     if (overdue.length > 0) out.push('Overdue:', ...overdue.slice(0, 15).map((i) => `- ${line(i)}`));
     if (since) {
       const fresh = filterIssues(issues, { since }).issues.filter((i) => Date.parse(i.created ?? '') >= Date.parse(since));
-      out.push(`New since ${since}: ${fresh.length}`, ...fresh.slice(0, 20).map((i) => `- ${line(i)}`));
+      out.push(`Created in Jira since ${since}: ${fresh.length} (counts every topic imported in that period, possibly across several rounds; for "new this round" use the latest round line above)`, ...fresh.slice(0, 20).map((i) => `- ${line(i)}`));
     }
     return out.join('\n');
   });

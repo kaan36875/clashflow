@@ -102,7 +102,8 @@ describe('Rovo actions', () => {
     const out = await summarizeCoordinationStatus({ ...ctx, since: '2026-12-08' });
     expect(out).toMatch(/Project HVMC: 29 BCF issues/);
     expect(out).toContain('Storeys in this project: Basement, Level 1, Level 2, Level 3, Roof.');
-    expect(out).toMatch(/New since 2026-12-08: \d+/);
+    expect(out).toMatch(/Created in Jira since 2026-12-08: \d+/);
+    expect(out).toContain('NEW IN THIS ROUND: 4');
   });
 
   it('compare rounds: new, resolved and counts with keys', async () => {

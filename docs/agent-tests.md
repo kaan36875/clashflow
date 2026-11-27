@@ -8,7 +8,7 @@ Run in Rovo chat with **BIM Coordination Assistant** after importing demo rounds
 | 2 | 3. kattaki yapı-MEP çakışmalarından kimin üstünde kaç tane var? | Answers in Turkish; storey "3. kat" → Level 3, discipline Structural × MEP; counts by assignee | _pending_ |
 | 3 | What changed since the last coordination round? | `compare-coordination-rounds`; 4 new, resolved list, closed (not in file) with keys | ✅ 4 new (KAN-26…29), 5 resolved (KAN-1, 3, 11, 17, 22), 4 with new comments, unmapped assignees noted |
 | 4 | Tell me everything about HVMC-12 | `get-bcf-issue-context`; storey, discipline, elements, camera, history, last comments | ✅ KAN-1: status, storey, discipline, IFC elements, 2 comments, history |
-| 5 | Create this week's coordination report in space COORD | Asks for the space if missing; creates the page and returns its link | ⚠️ guessed space key "BIM" instead of asking; after the not-found error it asked. Prompt tightened (never guess a space key) |
+| 5 | Create this week's coordination report in space COORD | Asks for the space if missing; creates the page and returns its link | ✅ after prompt fix: asked for the space key, created the page with live Jira list (run 2). Note: said "29 new this week" (both demo rounds imported the same day); summary action and prompt now separate "new this round" from "created since" |
 | 6 | Which clashes on Level 9 are open? | Says Level 9 does not exist, lists real storeys, invents nothing | ✅ said Level 9 does not exist and listed the real storeys |
 
 Tips: if the agent answers without calling an action, check the action descriptions in `manifest.yml` and the prompt in `resource/agent/prompt.txt`.
