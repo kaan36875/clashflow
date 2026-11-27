@@ -4,7 +4,8 @@
 import { adfToText } from '../../shared/domain/adf';
 import type { ImportRecord, OverviewIssue } from '../../shared/domain/contract';
 import { confluenceAsUser, jiraAsUser } from '../jira/client';
-import { getComments, getIssue, getProject } from '../jira/issues';
+import { getComments, getIssue, getProject, searchJql } from '../jira/issues';
+import { BCF_LABEL } from '../../shared/domain/model';
 import { forgeStore, keys } from '../storage/kvs';
 import type { AppCtx, ProjectRef } from '../domain/context';
 import { getImportRecord, listImports } from '../domain/importer';
@@ -20,6 +21,18 @@ interface RovoPayload {
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
+/** Fallback when the agent runs outside Jira (for example in Confluence): the project of the most recently updated BCF issue. */
+async function projectOfLatestBcfIssue(jira: ReturnType<typeof jiraAsUser>): Promise<ProjectRef | undefined> {
+  try {
+    const page = await searchJql(jira, `labels = ${BCF_LABEL} ORDER BY updated DESC`, { maxResults: 1 });
+    const prefix = page.issues[0]?.key.split('-')[0];
+    const p = prefix ? await getProject(jira, prefix) : undefined;
+    return p ? { id: p.id, key: p.key } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function resolveProject(payload: RovoPayload): Promise<AppCtx> {
   const jira = jiraAsUser();
   const fromIssue = str(payload.context?.jira?.issueKey)?.split('-')[0];
@@ -30,7 +43,7 @@ async function resolveProject(payload: RovoPayload): Promise<AppCtx> {
     if (!p) throw new Error(`Project "${key}" was not found or you do not have access to it.`);
     project = { id: p.id, key: p.key };
   } else {
-    project = await forgeStore.get<ProjectRef>(keys.lastProject());
+    project = (await forgeStore.get<ProjectRef>(keys.lastProject())) ?? (await projectOfLatestBcfIssue(jira));
   }
   if (!project) throw new Error('No project given and no BCF import found yet. Ask the user for the Jira project key.');
   return { jira, store: forgeStore, project };

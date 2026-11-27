@@ -132,6 +132,8 @@ describe('Rovo actions', () => {
       expect(out).toContain('round-2.bcfzip');
       expect(out).toMatch(/Counts: 4 new/);
       expect(await summarizeCoordinationStatus(ctx)).toContain('NEW IN THIS ROUND: 4');
+      // No project key and no local "last project": found through the latest BCF issue.
+      expect(await compareCoordinationRounds({})).toMatch(/Counts: 4 new/);
     } finally {
       for (const [k, v] of saved) store.data.set(k, v);
     }
