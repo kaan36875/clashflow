@@ -12,7 +12,7 @@ The spikes are built into the app: **BCF Coordination → Diagnostics**. Run the
 
 Also note here:
 - `forge deploy -e production` with `rovo:mcp` added (see decisions #18): _pending_
-- Confluence Jira-issues macro renders without `serverId`: _pending_
+- Confluence Jira-issues macro renders without `serverId`: ✅ yes (clashflow-demo, Nov 27 2026: live list of 22 open issues)
 - JQL `bcfDiscipline ~ "MEP"` on a string alias: _pending_ (the app itself only uses `=`)
 
 ## Verified offline (Nov 27, 2026)

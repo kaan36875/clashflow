@@ -12,10 +12,12 @@ function issueLink(key: string): string {
   return `<a href="/browse/${esc(key)}">${esc(key)}</a>`;
 }
 
-function table(headers: string[], rows: string[][]): string {
+/** widths: optional column widths in px (Confluence otherwise squeezes long text). */
+function table(headers: string[], rows: string[][], widths?: number[]): string {
   if (rows.length === 0) return '<p><em>None.</em></p>';
+  const cols = widths ? `<colgroup>${widths.map((w) => `<col style="width: ${w}px;" />`).join('')}</colgroup>` : '';
   return (
-    '<table data-layout="full-width"><tbody>' +
+    `<table data-layout="full-width" data-table-width="1800">${cols}<tbody>` +
     `<tr>${headers.map((h) => `<th><p>${esc(h)}</p></th>`).join('')}</tr>` +
     rows.map((r) => `<tr>${r.map((c) => `<td><p>${c}</p></td>`).join('')}</tr>`).join('') +
     '</tbody></table>'
@@ -35,6 +37,7 @@ function issueRows(list: OverviewIssue[]): string[][] {
 }
 
 const ISSUE_HEADERS = ['Key', 'Summary', 'Storey', 'Discipline', 'Status', 'Assignee', 'Due'];
+const ISSUE_WIDTHS = [90, 520, 110, 160, 100, 140, 110];
 
 function statusLozenge(title: string, colour: 'Green' | 'Red' | 'Yellow' | 'Blue' | 'Grey'): string {
   return `<ac:structured-macro ac:name="status"><ac:parameter ac:name="title">${esc(title)}</ac:parameter><ac:parameter ac:name="colour">${colour}</ac:parameter></ac:structured-macro>`;
@@ -66,13 +69,13 @@ export function buildReportStorage(ov: Overview, issues: OverviewIssue[], genera
     `${statusLozenge(`${ov.resolvedThisRound} resolved this round`, 'Green')} ${statusLozenge(`${ov.overdue} overdue`, ov.overdue > 0 ? 'Red' : 'Grey')}</p>`,
     `<p>${ov.total} BCF issues in total: ${ov.open} to do, ${ov.inProgress} in progress, ${ov.done} done.</p>`,
     '<h2>Open issues by storey and discipline</h2>',
-    table(['Storey', ...ov.disciplines], matrixRows),
+    table(['Storey', ...ov.disciplines], matrixRows, [140, ...ov.disciplines.map(() => 180)]),
     '<h2>New this round</h2>',
-    table(ISSUE_HEADERS, issueRows(newOnes)),
+    table(ISSUE_HEADERS, issueRows(newOnes), ISSUE_WIDTHS),
     '<h2>Resolved this round</h2>',
-    table(ISSUE_HEADERS, issueRows(resolved)),
+    table(ISSUE_HEADERS, issueRows(resolved), ISSUE_WIDTHS),
     '<h2>Overdue</h2>',
-    table(ISSUE_HEADERS, issueRows(overdue)),
+    table(ISSUE_HEADERS, issueRows(overdue), ISSUE_WIDTHS),
     '<h2>Live list of open issues</h2>',
     '<ac:structured-macro ac:name="jira" ac:schema-version="1">',
     `<ac:parameter ac:name="jqlQuery">${esc(jql)}</ac:parameter>`,
