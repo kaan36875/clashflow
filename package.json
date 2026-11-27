@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Clashflow: BCF coordination for Jira (Atlassian Forge app)",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "scripts": {
     "test": "vitest run",
@@ -13,7 +13,8 @@
     "demo": "tsx tools/make-demo-bcf.ts",
     "build:ui": "npm --prefix static run build",
     "lint:forge": "forge lint",
-    "verify": "npm run typecheck && npm test && npm run build:ui"
+    "verify": "npm run typecheck && npm test && npm run build:ui",
+    "preview": "npm --prefix static run preview"
   },
   "dependencies": {
     "@forge/api": "^8.5.1",
@@ -27,7 +28,7 @@
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2",
     "xmllint-wasm": "^5.3.0"
   }

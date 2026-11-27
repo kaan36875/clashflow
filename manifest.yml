@@ -1,0 +1,236 @@
+app:
+  # Replaced by `forge register` (see README → Deploy).
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+
+modules:
+  jira:projectPage:
+    - key: clashflow-project-page
+      title: BCF Coordination
+      icon: resource:project-page;icon.svg
+      resource: project-page
+      resolver:
+        function: resolver
+      layout: basic
+
+  jira:issuePanel:
+    - key: clashflow-issue-panel
+      title: BCF Topic
+      icon: resource:project-page;icon.svg
+      resource: issue-panel
+      resolver:
+        function: resolver
+      viewportSize: medium
+
+  jira:projectSettingsPage:
+    - key: clashflow-settings
+      title: Clashflow (BCF)
+      resource: settings
+      resolver:
+        function: resolver
+
+  jira:entityProperty:
+    - key: clashflow-bcf-index
+      entityType: issue
+      propertyKey: bcf
+      values:
+        - path: topicGuid
+          type: string
+          searchAlias: bcfTopicGuid
+        - path: topicType
+          type: string
+          searchAlias: bcfTopicType
+        - path: bcfStatus
+          type: string
+          searchAlias: bcfStatus
+        - path: storey
+          type: string
+          searchAlias: bcfStorey
+        - path: discipline
+          type: string
+          searchAlias: bcfDiscipline
+        - path: sourceFile
+          type: string
+          searchAlias: bcfSource
+        - path: lastImportId
+          type: string
+          searchAlias: bcfImport
+        - path: componentCount
+          type: number
+          searchAlias: bcfComponents
+        - path: modified
+          type: date
+          searchAlias: bcfModified
+
+  rovo:agent:
+    - key: coordination-agent
+      name: BIM Coordination Assistant
+      description: Answers questions about BIM coordination issues (BCF clashes) tracked in Jira and writes coordination meeting reports in Confluence.
+      icon: resource:project-page;icon.svg
+      prompt: resource:agent;prompt.txt
+      conversationStarters:
+        - Which clashes on Level 3 are still open?
+        - What changed since the last coordination round?
+        - Write this week's coordination meeting report
+      actions:
+        - search-bcf-issues
+        - get-bcf-issue-context
+        - summarize-coordination-status
+        - compare-coordination-rounds
+        - create-coordination-report
+
+  action:
+    - key: search-bcf-issues
+      name: Search BCF issues
+      function: fn-search
+      actionVerb: GET
+      description: Finds Jira issues imported from BCF files, filtered by storey, discipline, status, topic type, assignee or date. Returns issue keys with storey, discipline, status, assignee, age and due date.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, e.g. HVMC. Defaults to the current project.
+        storey:
+          title: Storey
+          type: string
+          required: false
+          description: Building storey in the user's words, e.g. "Level 3", "L03" or "3. kat". Matched flexibly against storeys that exist.
+        discipline:
+          title: Discipline
+          type: string
+          required: false
+          description: Discipline or discipline pair, e.g. Structural, MEP, Architectural, "Structural × MEP", "structure-MEP".
+        status:
+          title: Status
+          type: string
+          required: false
+          description: open (anything not done), to do, in progress, or done.
+        topicType:
+          title: Topic type
+          type: string
+          required: false
+          description: BCF topic type such as Clash, Issue, Request or Remark.
+        assignee:
+          title: Assignee
+          type: string
+          required: false
+          description: Assignee display name or e-mail.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD). Only issues created or updated on or after this date.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Maximum number of issues to list. Default 20, maximum 100.
+
+    - key: get-bcf-issue-context
+      name: Get BCF issue context
+      function: fn-issue-context
+      actionVerb: GET
+      description: Returns the full BCF context of one Jira issue - storey, discipline, IFC elements, viewpoint, latest comments and revision history.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. HVMC-12.
+
+    - key: summarize-coordination-status
+      name: Summarize coordination status
+      function: fn-summary
+      actionVerb: GET
+      description: Counts BCF issues by storey and discipline, open versus done, overdue, and new since a date. Also lists the storeys and disciplines that exist in the project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: ISO date (YYYY-MM-DD) for the "new since" list.
+
+    - key: compare-coordination-rounds
+      name: Compare coordination rounds
+      function: fn-compare-rounds
+      actionVerb: GET
+      description: Explains what changed in a BCF import round compared with the previous one - new, updated, resolved and closed topics with issue keys.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        importId:
+          title: Import id
+          type: string
+          required: false
+          description: Import round id. Defaults to the latest round.
+
+    - key: create-coordination-report
+      name: Create coordination report
+      function: fn-report
+      actionVerb: CREATE
+      description: Creates a Confluence page summarising the current BIM coordination status, with tables of new, resolved and overdue issues and a live Jira issue list. Returns the page URL.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: true
+          description: Key of the Confluence space to create the page in.
+        title:
+          title: Page title
+          type: string
+          required: false
+          description: Defaults to "Coordination meeting – <project> – <date>".
+
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: fn-search
+      handler: index.searchBcfIssues
+    - key: fn-issue-context
+      handler: index.getBcfIssueContext
+    - key: fn-summary
+      handler: index.summarizeCoordinationStatus
+    - key: fn-compare-rounds
+      handler: index.compareCoordinationRounds
+    - key: fn-report
+      handler: index.createCoordinationReportAction
+
+resources:
+  - key: project-page
+    path: static/dist/project-page
+  - key: issue-panel
+    path: static/dist/issue-panel
+  - key: settings
+    path: static/dist/settings
+  - key: agent
+    path: resource/agent
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+  content:
+    styles:
+      - unsafe-inline

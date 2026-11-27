@@ -143,6 +143,8 @@ export function normalizeLabel(label: string, prefix = ''): string {
     .toLowerCase()
     .replace(/\s+/g, '-')
     .replace(/[^\p{L}\p{N}_.\-]/gu, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '')
     .slice(0, 200);
   return slug ? `${prefix}${slug}` : '';
 }

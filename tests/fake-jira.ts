@@ -210,9 +210,46 @@ export class FakeJira {
     if ((m = /^\/rest\/api\/3\/issue\/([^/]+)\/attachments$/.exec(p))) {
       const issue = this.byKey(decodeURIComponent(m[1]!));
       if (!issue) return json(404, {});
-      const a = { id: String(90000 + this.seq++), filename: 'upload.bin', mimeType: 'application/octet-stream', size: 0, bytes: new Uint8Array() };
+      let filename = 'upload.bin';
+      let mimeType = 'application/octet-stream';
+      let bytes = new Uint8Array();
+      const raw: unknown = init.body;
+      if (typeof FormData !== 'undefined' && raw instanceof FormData) {
+        const f = raw.get('file');
+        if (f && typeof f !== 'string') {
+          filename = f.name;
+          mimeType = f.type || mimeType;
+          bytes = new Uint8Array(await f.arrayBuffer());
+        }
+      } else if (raw instanceof ArrayBuffer) {
+        // Hand-built multipart from the backend fallback path.
+        const all = new Uint8Array(raw);
+        const text = new TextDecoder('latin1').decode(all);
+        const fn = /filename="([^"]*)"/.exec(text);
+        const ct = /Content-Type: ([^\r\n]+)\r\n\r\n/.exec(text);
+        if (fn) filename = fn[1]!;
+        if (ct) mimeType = ct[1]!;
+        bytes = all.slice(text.indexOf('\r\n\r\n') + 4, text.lastIndexOf('\r\n--'));
+      }
+      const a = { id: String(90000 + this.seq++), filename, mimeType, size: bytes.byteLength, bytes };
       issue.attachments.push(a);
-      return json(200, [{ id: a.id, filename: a.filename }]);
+      issue.updated = this.now();
+      return json(200, [{ id: a.id, filename, mimeType, size: a.size }]);
+    }
+    if ((m = /^\/rest\/api\/3\/attachment\/content\/([^/]+)$/.exec(p))) {
+      const id = m[1];
+      const a = [...this.issues.values()].flatMap((i) => i.attachments).find((x) => x.id === id);
+      if (!a) return json(404, {});
+      return { ...json(200, {}), arrayBuffer: async () => a.bytes.slice().buffer as ArrayBuffer, text: async () => new TextDecoder().decode(a.bytes) };
+    }
+    if ((m = /^\/rest\/api\/3\/attachment\/([^/]+)$/.exec(p)) && method === 'DELETE') {
+      const id = m[1];
+      for (const i of this.issues.values()) i.attachments = i.attachments.filter((x) => x.id !== id);
+      return json(204, undefined);
+    }
+    if (p === '/rest/api/3/user') {
+      const u = this.user(url.searchParams.get('accountId') ?? '');
+      return u ? json(200, u) : json(404, {});
     }
     if ((m = /^\/rest\/api\/3\/issue\/([^/]+)$/.exec(p))) {
       const issue = this.byKey(decodeURIComponent(m[1]!));
@@ -239,7 +276,7 @@ export class FakeJira {
     }
     if (p === '/rest/api/3/user/search') {
       const q = (url.searchParams.get('query') ?? '').toLowerCase();
-      return json(200, this.users.filter((u) => u.searchEmail === q).map((u) => ({ ...this.user(u.accountId), accountType: 'atlassian', active: true })));
+      return json(200, this.users.filter((u) => u.searchEmail === q || (q.length > 1 && !q.includes('@') && u.displayName.toLowerCase().includes(q))).map((u) => ({ ...this.user(u.accountId), accountType: 'atlassian', active: true })));
     }
     if ((m = /^\/rest\/api\/3\/project\/([^/]+)\/statuses$/.exec(p))) {
       return json(200, [{ statuses: Object.entries(STATUSES).map(([name, key]) => ({ name, statusCategory: { key } })) }]);

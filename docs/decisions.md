@@ -1,0 +1,25 @@
+# Decisions and deviations from IMPLEMENTATION_PLAN.md
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Product name **Clashflow** (plan: "BCF Bridge"). | Owner's choice. Check Marketplace for name clashes before Phase 7. |
+| 2 | Runtime `nodejs24.x`, arm64. | The manifest reference (Nov 2026) marks 24 as recommended. |
+| 3 | Storage via **`@forge/kvs`**. | KVS moved out of `@forge/api`. Value limit 240 KiB, key ≤ 500 chars. |
+| 4 | **TypeScript pinned to 5.9.x**. | The Forge bundler compiles with `ts-loader` (no `transpileOnly`), which needs the TypeScript JS API. TypeScript 7 has none, so a deploy would fail. `noEmit` moved from `tsconfig.json` to the `typecheck` script for the same reason. |
+| 5 | Function keys shortened (`fn-search`, `fn-report`…). | Forge rejects function keys longer than 23 characters (found with the CLI's manifest validator). |
+| 6 | One function per Rovo action instead of a single router. | Action handlers receive no reliable action key; separate exports are simpler and still small. |
+| 7 | One `static/` Vite package building three apps (`static/dist/<app>`). | One `node_modules`, shared components, and `@shared` aliasing `shared/`. Avoids workspace issues with the Forge bundler. |
+| 8 | **Enrichment runs in the browser**; the element index is not stored in KVS. | The index can be several MB; only the derived storey, discipline, types and names are stored on each issue. Re-importing with a new index refreshes them. |
+| 9 | Change detection = **fingerprint + 3-way field diff**. | The fingerprint (hash of the synced fields, comment and viewpoint GUIDs) skips unchanged topics without Jira writes. For changed topics each field is compared with the last synced BCF value (`sync` in the property) and the current Jira value: changed only in BCF → apply; changed in both → conflict (Jira wins unless the user ticks it); BCF already equal to Jira → no-op. This also makes export → re-import idempotent. |
+| 10 | Comment GUID ↔ Jira comment id map kept in a second issue property `bcf-comments`. | One write per issue instead of one property per comment. Not indexed. |
+| 11 | Marker label `bcf` on every imported issue, plus `bcf-type-<type>`. | Reliable base JQL (`labels = bcf`) that does not depend on property index lag. |
+| 12 | Uploads: **browser FormData first, automatic fallback to the backend** (base64 → resolver → hand-built multipart). | `@forge/api`'s `RequestInit.body` does not accept `FormData`, so the backend builds multipart itself. Mode is remembered per session. Verify both with the Diagnostics tab (Spike A/A2). |
+| 13 | Attachments are downloaded with `/rest/api/3/attachment/content/{id}?redirect=false`. | Avoids the redirect to the media CDN (CSP). |
+| 14 | **Thumbnails (≤ 28 KB JPEG) are always stored in KVS**; the panel shows them at once and swaps in the full attachment when it loads. | Spike C fallback becomes progressive loading: works even if attachment fetching is blocked. |
+| 15 | Jira-native comments get a stable GUID (`stableGuid("jira-comment:<id>")`) on export and are recorded in `bcf-comments`. | Re-importing the exported file does not duplicate them. |
+| 16 | Topics created in Jira are exported without `TopicType`. | A TopicType would add a `bcf-type-*` label on re-import, breaking idempotency. |
+| 17 | Rovo actions filter in memory after one paged JQL load (≤ 1000 issues). | Flexible storey matching ("3. kat", "L03") and discipline synonyms ("yapı-MEP") are not expressible in JQL. Returns which storey matched, or the list of real storeys when nothing matches, so the agent cannot invent one. |
+| 18 | `rovo:mcp` not in the manifest yet. | Preview module; add it only after Spike D confirms a production deploy works. |
+| 19 | Confluence report includes a static table **and** the Jira issues macro. | The macro may need a `serverId` on some sites; the static tables always render. Verify on the demo site. |
+| 20 | Project page `layout: basic`. | Full-width page with Atlaskit tabs. |
+| 21 | The project page has a `Diagnostics` tab with the four Phase 0 spikes. | Lets anyone verify upload/zip/attachment/Rovo behaviour on a given site in one click. |

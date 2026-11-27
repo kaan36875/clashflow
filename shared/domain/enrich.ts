@@ -194,3 +194,16 @@ export function parseElementIndex(json: string): ElementIndex | undefined {
   }
   return out;
 }
+
+/** Live preview for the settings page: what a rule set yields for a sample text. */
+export function previewRules(rules: EnrichRule[], sample: string, all = false): { values: string[]; invalid: string[] } {
+  const invalid = rules.filter((r) => {
+    try {
+      new RegExp(r.pattern, 'iu');
+      return false;
+    } catch {
+      return true;
+    }
+  });
+  return { values: applyRules(rules, [sample], all), invalid: invalid.map((r) => r.pattern) };
+}

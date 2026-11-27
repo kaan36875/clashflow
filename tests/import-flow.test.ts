@@ -10,48 +10,14 @@ import { defaultSettings, toPlanTopic, toTopicPayload, type BcfIssueProperty, ty
 import type { AppCtx } from '../src/domain/context';
 import { getExportData } from '../src/domain/exporter';
 import { applyTopics, finishImport, listImports, planImport, planMissing, startImport } from '../src/domain/importer';
-import { getIssueBcf } from '../src/domain/issue';
+import { getIssueBcf, uploadAttachmentFromBase64 } from '../src/domain/issue';
+import { getAttachmentContent } from '../src/jira/issues';
 import { filterIssues, getOverview, loadBcfIssues } from '../src/domain/overview';
 import { buildReportStorage } from '../src/confluence/report';
 import { MemoryStore } from '../src/storage/kvs';
 import { FakeJira } from './fake-jira';
-import { demo, ROOT } from './helpers';
-
-const index: ElementIndex = parseElementIndex(readFileSync(join(ROOT, 'demo', 'element-index.json'), 'utf8'))!;
-
-async function runImport(
-  fake: FakeJira,
-  store: MemoryStore,
-  bytes: Uint8Array,
-  fileName: string,
-  opts: { closeMissing?: boolean; override?: (e: PlanEntry) => ApplyItem['applyFields'] } = {},
-) {
-  const ctx: AppCtx = { jira: fake.client(), store, project: { id: fake.project.id, key: fake.project.key } };
-  const { archive, warnings } = await readBcf(bytes);
-  const payloads = archive.topics.map((t) => toTopicPayload(t, index, defaultSettings()));
-  const entries: PlanEntry[] = [];
-  for (let i = 0; i < payloads.length; i += 50) {
-    entries.push(...(await planImport(ctx, payloads.slice(i, i + 50).map(toPlanTopic))).entries);
-  }
-  const missing = await planMissing(ctx, payloads.map((p) => p.guid));
-  const record = await startImport(ctx, { fileName, bcfVersion: archive.version, totalTopics: payloads.length, warnings: warnings.length });
-  const byGuid = new Map(payloads.map((p) => [p.guid, p]));
-  const items: ApplyItem[] = entries
-    .filter((e) => e.kind !== 'unchanged' || e.refresh)
-    .map((e) => ({
-      topic: byGuid.get(e.guid)!,
-      kind: e.kind === 'unchanged' ? 'refresh' : e.kind,
-      ...(e.issueKey ? { issueKey: e.issueKey } : {}),
-      applyFields: opts.override ? opts.override(e) : defaultApplyFields(e),
-    }));
-  const results = [];
-  for (let i = 0; i < items.length; i += 5) {
-    results.push(...(await applyTopics(ctx, { importId: record.importId, sourceFile: fileName, items: items.slice(i, i + 5) })));
-  }
-  const unchanged = entries.filter((e) => e.kind === 'unchanged').length;
-  const done = await finishImport(ctx, { importId: record.importId, closeIssueKeys: opts.closeMissing ? missing.map((m) => m.key) : [], unchanged });
-  return { ctx, entries, missing, results, record: done };
-}
+import { demo } from './helpers';
+import { runImport } from './run-import';
 
 const count = (entries: PlanEntry[], kind: PlanEntry['kind']): number => entries.filter((e) => e.kind === kind).length;
 
@@ -211,6 +177,16 @@ describe('import flow against a fake Jira', () => {
     const r = await runImport(fake, store, demo('round-1.bcfzip'), 'round-1.bcfzip');
     expect(r.record.counts.failed).toBe(0);
     expect(fake.issues.size).toBe(25);
+  });
+
+  it('backend fallback upload (Spike A2) keeps bytes intact', async () => {
+    const { ctx } = await runImport(fake, store, demo('round-1.bcfzip'), 'round-1.bcfzip');
+    const issue = [...fake.issues.values()][0]!;
+    const bytes = new Uint8Array(Array.from({ length: 5000 }, (_, i) => (i * 7919) % 256));
+    const { id } = await uploadAttachmentFromBase64(ctx, { issueKey: issue.key, fileName: 'snap.png', mimeType: 'image/png', base64: Buffer.from(bytes).toString('base64') });
+    const back = await getAttachmentContent(ctx.jira, id);
+    expect(Buffer.from(back).equals(Buffer.from(bytes))).toBe(true);
+    expect(issue.attachments.find((a) => a.id === id)).toMatchObject({ filename: 'snap.png', mimeType: 'image/png' });
   });
 
   it('serves issue panel data with thumbnails', async () => {

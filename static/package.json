@@ -1,0 +1,47 @@
+{
+  "name": "clashflow-ui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "vite --config vite.config.ts",
+    "preview": "vite --config dev/vite.config.ts"
+  },
+  "dependencies": {
+    "@atlaskit/badge": "^22.0.0",
+    "@atlaskit/button": "^25.8.3",
+    "@atlaskit/checkbox": "^19.3.4",
+    "@atlaskit/css-reset": "^8.4.10",
+    "@atlaskit/dynamic-table": "^19.3.9",
+    "@atlaskit/empty-state": "^12.2.4",
+    "@atlaskit/heading": "^8.0.0",
+    "@atlaskit/icon": "^38.2.0",
+    "@atlaskit/inline-message": "^16.4.11",
+    "@atlaskit/lozenge": "^17.0.11",
+    "@atlaskit/modal-dialog": "^17.3.4",
+    "@atlaskit/primitives": "^22.9.0",
+    "@atlaskit/progress-bar": "^5.3.7",
+    "@atlaskit/radio": "^10.2.7",
+    "@atlaskit/section-message": "^10.3.0",
+    "@atlaskit/select": "^23.3.2",
+    "@atlaskit/spinner": "^20.4.4",
+    "@atlaskit/tabs": "^21.3.1",
+    "@atlaskit/textarea": "^11.0.0",
+    "@atlaskit/textfield": "^11.0.1",
+    "@atlaskit/toggle": "^17.3.6",
+    "@atlaskit/tokens": "^20.15.0",
+    "@atlaskit/tooltip": "^24.4.8",
+    "@forge/bridge": "^7.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  }
+}
