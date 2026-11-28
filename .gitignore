@@ -8,3 +8,6 @@ coverage/
 fixtures/tmp/
 video-src/
 __pycache__/
+
+# Rendered demo video
+clashflow-demo.mp4
