@@ -18,7 +18,7 @@ Forge modules: `jira:projectPage`, `jira:issuePanel`, `jira:projectSettingsPage`
 - A pure TypeScript BCF library (`bcf-core`) parses archives **in the browser**, so Forge's 25-second and payload limits never matter. Its BCF 2.1 writer follows the XSD element order; tests validate output against the buildingSMART schemas.
 - The backend receives small JSON chunks, bulk-creates issues with backoff and `Retry-After` handling, and keeps a GUID ↔ issue map in KVS, so JQL index lag cannot create duplicates.
 - Change detection combines a content fingerprint with a 3-way field diff (last synced BCF value, incoming BCF value, current Jira value).
-- No egress, no remotes: data stays in Forge storage and Jira entity properties, so the app is built for Runs on Atlassian.
+- No egress, no remotes: data stays in Forge storage and Jira entity properties, and `forge eligibility` confirms the app is eligible for Runs on Atlassian.
 - 78 automated tests, including end-to-end flows against an in-memory Jira, checks that the agent's actions never invent issues, and a 200-topic stress test (2.1 Jira calls per topic; a re-import with no changes makes 7 calls).
 
 ## Challenges

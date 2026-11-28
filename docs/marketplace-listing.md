@@ -41,4 +41,4 @@ Runs entirely on Atlassian: no external servers, no egress, data stays in your s
 - Documentation: README / `docs/testing.md`
 
 ## Runs on Atlassian
-Manifest has no `permissions.external`, remotes, Connect modules, providers or web triggers; data is in Forge storage and Jira entity properties. The badge is applied automatically to eligible apps; check with `forge eligibility -e production`.
+Manifest has no `permissions.external`, remotes, Connect modules, providers or web triggers; data is in Forge storage and Jira entity properties. The badge is applied automatically to eligible apps. `forge eligibility -e development` (app 2.7.0, 28 Nov 2026): eligible. Re-check with `forge eligibility -e production` after the production deploy.
