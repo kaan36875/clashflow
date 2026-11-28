@@ -18,13 +18,15 @@ Forge modules: `jira:projectPage`, `jira:issuePanel`, `jira:projectSettingsPage`
 - A pure TypeScript BCF library (`bcf-core`) parses archives **in the browser**, so Forge's 25-second and payload limits never matter. Its BCF 2.1 writer follows the XSD element order; tests validate output against the buildingSMART schemas.
 - The backend receives small JSON chunks, bulk-creates issues with backoff and `Retry-After` handling, and keeps a GUID ↔ issue map in KVS, so JQL index lag cannot create duplicates.
 - Change detection combines a content fingerprint with a 3-way field diff (last synced BCF value, incoming BCF value, current Jira value).
-- No egress: the app is eligible for Runs on Atlassian.
-- 75 automated tests, including end-to-end flows against an in-memory Jira and checks that the agent's actions never invent issues.
+- No egress, no remotes: data stays in Forge storage and Jira entity properties, so the app is built for Runs on Atlassian.
+- 78 automated tests, including end-to-end flows against an in-memory Jira, checks that the agent's actions never invent issues, and a 200-topic stress test (2.1 Jira calls per topic; a re-import with no changes makes 7 calls).
 
 ## Challenges
 - Forge limits → parse BCF in the browser and drive imports in chunks of five.
 - JQL index lag → KVS mapping as the source of truth.
 - Tool-specific BCF variants (BOM, 2.0 default viewpoints, 3.0 nesting, lower-case colours) → a tolerant reader that warns instead of failing.
+- Forge storage is per installation, so the Rovo agent running from Confluence saw no import history → the latest rounds are mirrored to a Jira project property, and without a project key the agent finds the project from the latest BCF issue.
+- Agent answers that sound right but are wrong ("29 new this week" when the round added 4) → actions return explicit "NEW IN THIS ROUND" lines, re-imports with no changes do not count as a round, and the prompt forbids guessing storeys or Confluence spaces.
 - Making the round trip idempotent: preserving BCF wording when Jira did not change the meaning, stable GUIDs for Jira-native comments.
 
 ## Accomplishments
@@ -32,3 +34,9 @@ A real interoperability loop between BIM tools and Jira, a meeting-ready agent, 
 
 ## What's next
 Live sync with BCF API servers (BIMcollab, Trimble Connect), an IFC viewer for viewpoints, and dashboard gadgets.
+
+## Links
+- Source (MIT): https://github.com/kaan36875/clashflow
+- Testing instructions: `docs/testing.md`
+- Video: `<YouTube link>`
+- Installation link: `<installation link>`
