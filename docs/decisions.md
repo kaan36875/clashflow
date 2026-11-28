@@ -30,3 +30,8 @@ The import result now shows the run time (record `at` → `finishedAt`, attachme
 
 ## Issue panel sizing
 `viewportSize: medium` on `jira:issuePanel` fixed the panel at ~262 px, so the snapshot and details scrolled inside the iframe. It is removed: without it Forge resizes the panel to its content. The panel page also overrides `@atlaskit/css-reset`'s `html, body { height: 100% }` so the measured height follows the content.
+
+## Two apps: judges vs Marketplace
+Submitting an app to the Marketplace stops its installation link from working, and the judges install via that link. So there are two registrations of the same code:
+- `cf8c1a46-…` (branch `main`, this folder): judges' app, shared by installation link (`docs/testing.md`). Never submit it to the Marketplace.
+- `b78764d9-…` (branch `marketplace`, worktree `../clashflow-marketplace`): Marketplace listing only. The branch differs from `main` only in `app.id`; merge `main` into it before each Marketplace deploy.
