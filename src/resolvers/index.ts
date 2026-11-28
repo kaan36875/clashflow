@@ -3,6 +3,7 @@
 // UI can show a human-readable message.
 import Resolver from '@forge/resolver';
 import { z } from 'zod';
+import { logError } from '../log';
 import type { Result } from '../../shared/domain/contract';
 import {
   ApplyTopicsSchema,
@@ -64,7 +65,7 @@ function handle<S extends z.ZodType, R>(schema: S, fn: Handler<z.infer<S>, R>) {
       const input = schema.parse(req.payload ?? {});
       return { ok: true, data: await fn(appCtx(context), input, context) };
     } catch (e) {
-      console.error('resolver error', e);
+      logError('resolver error', e);
       return { ok: false, error: toError(e) };
     }
   };

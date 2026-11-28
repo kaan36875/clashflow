@@ -52,6 +52,8 @@ export class FakeJira {
   private clock = Date.parse('2026-12-01T10:00:00Z');
   /** Simulates a JQL index that has not caught up yet. */
   aliasIndexed = true;
+  /** Project permissions the calling user holds (mypermissions). */
+  permissions = new Set(['BROWSE_PROJECTS', 'CREATE_ISSUES', 'EDIT_ISSUES']);
   /** Fail bulk creates for elements whose summary contains this text. */
   rejectSummary?: string;
 
@@ -278,6 +280,10 @@ export class FakeJira {
     if (p === '/rest/api/3/user/search') {
       const q = (url.searchParams.get('query') ?? '').toLowerCase();
       return json(200, this.users.filter((u) => u.searchEmail === q || (q.length > 1 && !q.includes('@') && u.displayName.toLowerCase().includes(q))).map((u) => ({ ...this.user(u.accountId), accountType: 'atlassian', active: true })));
+    }
+    if (p === '/rest/api/3/mypermissions') {
+      const keys = (url.searchParams.get('permissions') ?? '').split(',').filter(Boolean);
+      return json(200, { permissions: Object.fromEntries(keys.map((k) => [k, { key: k, havePermission: this.permissions.has(k) }])) });
     }
     if ((m = /^\/rest\/api\/3\/project\/([^/]+)\/properties\/([^/]+)$/.exec(p))) {
       const k = decodeURIComponent(m[2]!);
