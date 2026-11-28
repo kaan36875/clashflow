@@ -1,6 +1,6 @@
 # Marketplace listing
 
-**Status (28 Nov 2026):** submitted, pending Atlassian approval. Vendor: Kaan Beyazkilic. App: Forge app `b78764d9-…` (branch `marketplace`), version 2.0.0, Jira Cloud + Confluence Cloud, Commercial – no charge. Approval ticket: `<ticket>` (arrives by e-mail).
+**Status (28 Nov 2026):** submitted, pending Atlassian approval. Vendor: Kaan Beyazkilic. App: Forge app `b78764d9-…` (branch `marketplace`), version 2.0.0, Jira Cloud + Confluence Cloud, Commercial – no charge. Approval ticket: [ECOHELP-191150](http://go.atlassian.com/marketplace-support/ECOHELP-191150) (review usually starts within 5–10 business days).
 
 
 Copy these fields into the Marketplace listing form (Developer Console → Distribution → Marketplace). Free app, Jira Cloud (Confluence used for reports).
