@@ -238,6 +238,7 @@ export function App() {
           <div style={{ maxWidth: 320 }}>
             <Select<Option>
               inputId="issue-type"
+              aria-label="Issue type for new BCF topics"
               options={issueTypeOptions}
               value={issueTypeOptions.find((o) => o.value === (s.issueTypeId ?? '')) ?? issueTypeOptions[0]}
               onChange={(o) => {
@@ -256,7 +257,7 @@ export function App() {
             valueLabel="Jira status category"
             placeholder="e.g. waiting for approval"
             renderValue={(v, set, k) => (
-              <Select<Option> inputId={`status-${k}`} options={CATEGORY_OPTIONS} value={CATEGORY_OPTIONS.find((o) => o.value === v) ?? CATEGORY_OPTIONS[0]} onChange={(o) => o && set(o.value)} />
+              <Select<Option> inputId={`status-${k}`} aria-label={`Jira status for BCF status ${k}`} options={CATEGORY_OPTIONS} value={CATEGORY_OPTIONS.find((o) => o.value === v) ?? CATEGORY_OPTIONS[0]} onChange={(o) => o && set(o.value)} />
             )}
           />
           <Muted small>Statuses in this project: {meta.statuses.map((x) => `${x.name} (${CATEGORY_OPTIONS.find((o) => o.value === x.category)?.label ?? x.category})`).join(', ') || '—'}</Muted>
@@ -270,7 +271,7 @@ export function App() {
             valueLabel="Jira priority"
             placeholder="e.g. blocker"
             renderValue={(v, set, k) => (
-              <Select<Option> inputId={`priority-${k}`} options={priorityOptions} value={priorityOptions.find((o) => o.value === v) ?? null} onChange={(o) => o && set(o.value)} placeholder="Choose…" />
+              <Select<Option> inputId={`priority-${k}`} aria-label={`Jira priority for BCF priority ${k}`} options={priorityOptions} value={priorityOptions.find((o) => o.value === v) ?? null} onChange={(o) => o && set(o.value)} placeholder="Choose…" />
             )}
           />
         </Block>

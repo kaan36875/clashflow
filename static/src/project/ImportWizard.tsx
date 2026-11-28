@@ -64,7 +64,11 @@ function DropZone({ onFile, accept, label, hint }: { onFile: (f: File) => void; 
       tabIndex={0}
       aria-label={label}
       onClick={() => input.current?.click()}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // Space would scroll the page
+        input.current?.click();
+      }}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -95,6 +99,8 @@ function DropZone({ onFile, accept, label, hint }: { onFile: (f: File) => void; 
         ref={input}
         type="file"
         accept={accept}
+        aria-hidden
+        tabIndex={-1}
         style={{ display: 'none' }}
         onChange={(e) => {
           const f = e.target.files?.[0];
