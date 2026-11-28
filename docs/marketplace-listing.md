@@ -26,12 +26,15 @@ BIM coordination runs on clash reports, but the follow-up happens in screenshots
 
 Runs entirely on Atlassian: no external servers, no egress, data stays in your site.
 
-## Screenshots (1280×800 or larger)
-1. Import preview (demo round 1): topics with storey, discipline and snapshots.
-2. Round 2 diff: 4 new, 6 resolved, 3 new comments, 1 not in file.
-3. Overview: counts and storey × discipline matrix.
-4. Issue view with the BCF Topic panel.
-5. Rovo agent answer + the Confluence coordination report.
+## Screenshots
+In `docs/screenshots/` (1532×784, production app on a fresh site, 28 Nov 2026):
+1. `1-import-preview.jpg` – import preview of demo round 1: storey, discipline, snapshots.
+2. `2-round2-diff.jpg` – round 2: 4 new, 9 changed (status changes, new comments), 15 unchanged, 1 not in file.
+3. `3-overview.jpg` – overview: counts and storey × discipline matrix.
+4. `4-issue-panel.jpg` – issue view with the BCF Topic panel.
+5. `5-confluence-report.jpg` – coordination meeting report in Confluence.
+
+Missing: a Rovo agent answer (the production site has no Rovo). Take it on a Rovo site if the listing needs it.
 
 ## Links
 - Privacy policy: https://clashflow-demo.atlassian.net/wiki/spaces/CLASHFLOW/pages/622593/Clashflow+privacy+policy (Confluence copy of `docs/privacy.md`; must be publicly readable)
