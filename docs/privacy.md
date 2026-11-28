@@ -1,8 +1,8 @@
-# Clashflow privacy policy (draft – review before publishing)
+# Clashflow privacy policy
 
-_Last updated: <date>_
+_Last updated: 28 November 2026_
 
-Clashflow ("the app") is a Forge app for Jira Cloud published by <publisher name> ("we").
+Clashflow ("the app") is a Forge app for Jira Cloud published by Kaan Beyazkılıç ("we").
 
 ## What the app processes
 - BCF files you choose to import. They are read **in your browser**; the file itself is not stored by us.
@@ -22,4 +22,4 @@ The app has **no egress**: it does not send data to any server outside Atlassian
 Data stays as long as the Jira issues and Forge storage exist. Uninstalling the app removes its Forge storage according to Atlassian's policies; issues, comments, attachments and pages created through the app remain yours and can be deleted in Jira and Confluence.
 
 ## Contact
-<support e-mail or URL>
+Kaan Beyazkılıç, kaanbeyazkilic@gmail.com

@@ -36,7 +36,8 @@ Runs entirely on Atlassian: no external servers, no egress, data stays in your s
 ## Links
 - Privacy policy: `<URL of docs/privacy.md once published>`
 - EULA: `<URL of docs/eula.md once published>`
-- Support: `<support e-mail or URL>`
+- Support: kaanbeyazkilic@gmail.com
+- Vendor: Kaan Beyazkılıç
 - Documentation: README / `docs/testing.md`
 
 ## Runs on Atlassian
