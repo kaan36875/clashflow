@@ -1,6 +1,9 @@
 import { linearTiming, TransitionSeries } from '@remotion/transitions';
 import React from 'react';
+import { AbsoluteFill } from 'remotion';
+import { BackgroundMusic } from './components/BackgroundMusic';
 import { TRANSITION_FRAMES, type SceneSchedule } from './schedule';
+import { sec } from './theme';
 import { Scene1, SCENE1 } from './scenes/Scene1';
 import { Scene2, SCENE2 } from './scenes/Scene2';
 import { Scene3, SCENE3 } from './scenes/Scene3';
@@ -30,18 +33,31 @@ const TRANSITIONS = [zoomThrough, lightSweep, whipPan, zoomThrough, lightSweep, 
 export const MAIN_DURATION =
   SCENE_LIST.reduce((acc, s) => acc + s.schedule.durationInFrames, 0) - TRANSITIONS.length * TRANSITION_FRAMES;
 
-/** The full demo: eight scenes joined by fast transitions. */
+/** Global start frame of each scene (each transition overlaps the previous scene's end). */
+const SCENE_OFFSETS = SCENE_LIST.map((_, i) =>
+  SCENE_LIST.slice(0, i).reduce((acc, s) => acc + s.schedule.durationInFrames - TRANSITION_FRAMES, 0),
+);
+const FIRST = SCENE_LIST[0].schedule.lines[0];
+const LAST_SCENE = SCENE_LIST[SCENE_LIST.length - 1].schedule;
+const LAST = LAST_SCENE.lines[LAST_SCENE.lines.length - 1];
+const VOICE_FROM = sec(FIRST.voiceStart);
+const VOICE_UNTIL = SCENE_OFFSETS[SCENE_OFFSETS.length - 1] + sec(LAST.voiceEnd);
+
+/** The full demo: eight scenes joined by fast transitions, over a quiet music bed. */
 export const Main: React.FC = () => (
-  <TransitionSeries>
-    {SCENE_LIST.map((s, i) => (
-      <React.Fragment key={s.id}>
-        <TransitionSeries.Sequence durationInFrames={s.schedule.durationInFrames} name={s.id} premountFor={30}>
-          <s.comp />
-        </TransitionSeries.Sequence>
-        {i < TRANSITIONS.length ? (
-          <TransitionSeries.Transition presentation={TRANSITIONS[i]()} timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })} />
-        ) : null}
-      </React.Fragment>
-    ))}
-  </TransitionSeries>
+  <AbsoluteFill>
+    <TransitionSeries>
+      {SCENE_LIST.map((s, i) => (
+        <React.Fragment key={s.id}>
+          <TransitionSeries.Sequence durationInFrames={s.schedule.durationInFrames} name={s.id} premountFor={30}>
+            <s.comp />
+          </TransitionSeries.Sequence>
+          {i < TRANSITIONS.length ? (
+            <TransitionSeries.Transition presentation={TRANSITIONS[i]()} timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })} />
+          ) : null}
+        </React.Fragment>
+      ))}
+    </TransitionSeries>
+    <BackgroundMusic durationInFrames={MAIN_DURATION} voiceFrom={VOICE_FROM} voiceUntil={VOICE_UNTIL} />
+  </AbsoluteFill>
 );

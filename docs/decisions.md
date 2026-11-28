@@ -39,7 +39,7 @@ Submitting an app to the Marketplace stops its installation link from working, a
 ## Demo video (`video/`, Remotion)
 - Separate Remotion project, not part of the Forge app. Source media lives in `video-src/` (git-ignored) and is copied into `video/public/` (also git-ignored).
 - Narration files carry silence padding; `video/scripts/measure-audio.sh` + `gen-narration.mjs` record the real speech start/end and internal pauses in `src/narration.ts`, so sentences play back-to-back with 0.3 s gaps and captions anchor word timing at punctuation pauses.
-- No background music (decided at review).
+- Background music: "The Mountain – Promo" from Pixabay, chosen by the author; the file stays out of git (`video/public/*.mp3`). It starts at 4 s (where the beat comes in) and repeats one 32 s phrase (76 s → 44 s, waveform similarity 0.998) so the track's own ending lands on the end card. Level 0.07 under the voice (about 7 dB below it), 0.2 in the intro and outro.
 - Scene 5.3 has no recording of a heatmap click or the Jira list; it uses the round-2 overview from `scene-7.mp4` (0–2 s) with a zoom and an "Opens in Jira" callout instead.
 - Scene 1 shows its text beats in narration order ("BCF is open." on 1.1, "Jira treats it as an attachment." on 1.2), so the headline always matches the sentence being spoken.
 - Camera zoom is capped at 2.2x: beyond that the 1080p recordings look soft.
