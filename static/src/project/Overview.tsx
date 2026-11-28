@@ -194,7 +194,7 @@ export function Onboarding({ onDemo, onImport }: { onDemo: () => void; onImport:
       </Stack>
       <Row gap="m" align="stretch">
         {step(1, 'What is BCF?', 'BCF (BIM Collaboration Format) is the open buildingSMART standard for model issues: a title, a snapshot, a camera and the IFC elements involved.')}
-        {step(2, 'Try the demo project', 'Loads 25 clashes from a fictional hospital in about 30 seconds.', <Button appearance="primary" onClick={onDemo}>Load demo project</Button>)}
+        {step(2, 'Try the demo project', 'Loads 25 clashes from a fictional hospital in about a minute.', <Button appearance="primary" onClick={onDemo}>Load demo project</Button>)}
         {step(3, 'Import your own file', 'Use any .bcf or .bcfzip file. Re-import next week’s file to see what changed.', <Button onClick={onImport}>Import a BCF file</Button>)}
       </Row>
       <SectionMessage appearance="information" title="Where do I get a BCF file?">

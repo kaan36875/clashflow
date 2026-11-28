@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Clashflow – issue panel</title>
+    <!-- @atlaskit/css-reset sets html/body height to 100%, which stops Jira from growing the panel iframe to its content. -->
+    <style>
+      html, body { height: auto !important; min-height: 0 !important; overflow-x: hidden; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

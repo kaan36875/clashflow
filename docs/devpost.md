@@ -30,7 +30,7 @@ Forge modules: `jira:projectPage`, `jira:issuePanel`, `jira:projectSettingsPage`
 - Making the round trip idempotent: preserving BCF wording when Jira did not change the meaning, stable GUIDs for Jira-native comments.
 
 ## Accomplishments
-A real interoperability loop between BIM tools and Jira, a meeting-ready agent, and a demo anyone can run in 30 seconds without a BIM file.
+A real interoperability loop between BIM tools and Jira, a meeting-ready agent, and a demo anyone can run in about a minute without a BIM file.
 
 ## What's next
 Live sync with BCF API servers (BIMcollab, Trimble Connect), an IFC viewer for viewpoints, and dashboard gadgets.
