@@ -253,7 +253,15 @@ export async function publishRounds(ctx: AppCtx): Promise<void> {
   }
 }
 
+/** Lookups shared by the batches of one import (saved between resolver calls). */
+interface ImportCache {
+  issueTypeId?: string;
+  priorities?: string[];
+  users: Record<string, string>;
+}
+
 interface ApplyEnv {
+  cache: ImportCache;
   ctx: AppCtx;
   settings: Settings;
   importId: string;
@@ -306,8 +314,8 @@ async function finishCreated(env: ApplyEnv, item: ApplyItem, ref: IssueRef, assi
 
 async function createAll(env: ApplyEnv, items: ApplyItem[]): Promise<ApplyResult[]> {
   if (items.length === 0) return [];
-  const issueTypeId = await resolveIssueTypeId(env.ctx, env.settings);
-  const priorityNames = await priorityNameSet(env.ctx);
+  const issueTypeId = (env.cache.issueTypeId ??= await resolveIssueTypeId(env.ctx, env.settings));
+  const priorityNames = new Set((env.cache.priorities ??= [...(await priorityNameSet(env.ctx))]));
   const assignees = await Promise.all(items.map((i) => env.users.resolve(i.topic.assignedTo)));
   const cctx = (i: number): CreateContext => ({
     projectId: env.ctx.project.id,
@@ -441,7 +449,10 @@ export async function applyTopics(ctx: AppCtx, input: { importId: string; source
   const record = await getImportRecord(ctx, input.importId);
   if (!record) throw new Error(`Unknown import ${input.importId}. Start the import again.`);
   const settings = await loadSettings(ctx);
-  const env: ApplyEnv = { ctx, settings, importId: input.importId, sourceFile: input.sourceFile, users: new UserResolver(ctx, settings), record };
+  const cacheKey = keys.importCache(ctx.project.id, input.importId);
+  const cache = (await ctx.store.get<ImportCache>(cacheKey)) ?? { users: {} };
+  const users = new UserResolver(ctx, settings, cache.users);
+  const env: ApplyEnv = { ctx, settings, importId: input.importId, sourceFile: input.sourceFile, users, record, cache };
   const created = await createAll(env, input.items.filter((i) => i.kind === 'new'));
   const others = await mapLimit(
     input.items.filter((i) => i.kind !== 'new'),
@@ -458,6 +469,7 @@ export async function applyTopics(ctx: AppCtx, input: { importId: string; source
   );
   for (const u of env.users.unresolved) if (!record.unmappedUsers.includes(u) && record.unmappedUsers.length < 100) record.unmappedUsers.push(u);
   await ctx.store.set(keys.importRecord(ctx.project.id, input.importId), record);
+  await ctx.store.set(cacheKey, { ...cache, users: users.snapshot() });
   return [...created, ...others];
 }
 
@@ -490,6 +502,7 @@ export async function finishImport(
   record.status = 'done';
   record.finishedAt = new Date().toISOString();
   await ctx.store.set(keys.importRecord(ctx.project.id, input.importId), record);
+  await ctx.store.delete(keys.importCache(ctx.project.id, input.importId));
   await publishRounds(ctx);
   return record;
 }

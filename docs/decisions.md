@@ -23,3 +23,7 @@
 | 19 | Confluence report includes a static table **and** the Jira issues macro. | The macro may need a `serverId` on some sites; the static tables always render. Verify on the demo site. |
 | 20 | Project page `layout: basic`. | Full-width page with Atlaskit tabs. |
 | 21 | The project page has a `Diagnostics` tab with the four Phase 0 spikes. | Lets anyone verify upload/zip/attachment/Rovo behaviour on a given site in one click. |
+
+## Import lookups are cached per import (Phase 6 performance)
+The browser sends topics to `applyTopics` in batches of 5, and each call used to look up the issue type, the priority list and every assignee again. A 200-topic file made 702 Jira calls (3.5 per topic, 216 of them user searches). These lookups are now kept in KVS under `importcache:<projectId>:<importId>` between batches and deleted by `finishImport`: 429 calls (2.1 per topic). A re-import with no changes makes 7 calls. `tests/stress.test.ts` prints the profile and fails above 12 calls per topic. Setting the `bcf` property in the create request was rejected: it depends on comments and status moves made after creation, so it would still need a second write.
+The import result now shows the run time (record `at` → `finishedAt`, attachment uploads included). Files over 200 MB are refused before being read into the browser.

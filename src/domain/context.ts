@@ -66,7 +66,17 @@ export class UserResolver {
   constructor(
     private readonly ctx: AppCtx,
     private readonly settings: Settings,
-  ) {}
+    /** Lookups from earlier batches of the same import ('' = not found). */
+    seed: Record<string, string> = {},
+  ) {
+    // Unresolved seeds are already listed on the import record by earlier batches.
+    for (const [k, v] of Object.entries(seed)) this.cache.set(k, v || undefined);
+  }
+
+  /** Lookups to carry over to the next batch ('' = not found). */
+  snapshot(): Record<string, string> {
+    return Object.fromEntries([...this.cache].map(([k, v]) => [k, v ?? '']));
+  }
 
   async resolve(value: string | undefined): Promise<string | undefined> {
     if (!value) return undefined;

@@ -68,4 +68,5 @@ export const keys = {
   settings: (projectId: string) => `settings:${projectId}`,
   thumb: (issueId: string, vpGuid: string) => `thumb:${issueId}:${vpGuid.toLowerCase()}`,
   lastProject: () => 'last-project',
+  importCache: (projectId: string, importId: string) => `importcache:${projectId}:${importId}`,
 };

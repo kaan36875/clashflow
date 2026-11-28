@@ -351,6 +351,16 @@ const PHASE_LABEL: Record<ProgressEvent['phase'], string> = {
   done: 'Done',
 };
 
+/** " Took 1 min 42 s." from the import record timestamps (includes attachment uploads). */
+/** Largest BCF file read in the browser (snapshots make real files 5–50 MB). */
+const MAX_FILE_BYTES = 200 * 1048576;
+
+function duration(from: string, to: string | undefined): string {
+  if (!to) return '';
+  const sec = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 1000));
+  return ` Took ${sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s` : `${sec} s`}.`;
+}
+
 function Report({ parsed, outcome, projectKey, onAgain }: { parsed: ParsedFile; outcome: RunOutcome; projectKey: string; onAgain: () => void }) {
   const { record } = outcome;
   const c = record.counts;
@@ -360,7 +370,7 @@ function Report({ parsed, outcome, projectKey, onAgain }: { parsed: ParsedFile; 
       <SectionMessage appearance={failed.length ? 'warning' : 'success'} title={`Imported ${parsed.fileName}`}>
         <p>
           {c.new} created, {c.updated} updated, {c.resolved} resolved, {c.closed} closed, {c.unchanged} unchanged
-          {c.failed ? `, ${c.failed} failed` : ''}.
+          {c.failed ? `, ${c.failed} failed` : ''}.{duration(record.at, record.finishedAt)}
         </p>
       </SectionMessage>
       <Row gap="m" align="stretch">
@@ -510,7 +520,11 @@ export function ImportWizard({ projectKey, settings, onImported, demo, onDemoCon
             accept=".bcf,.bcfzip,.zip"
             label="Drop a BCF file here, or click to choose"
             hint="BCF 2.0, 2.1 or 3.0 (.bcf / .bcfzip) from Navisworks, Solibri, BIMcollab, Revit…"
-            onFile={(f) => void start(f.name, async () => new Uint8Array(await f.arrayBuffer()), index?.data)}
+            onFile={(f) =>
+              f.size > MAX_FILE_BYTES
+                ? setStep({ kind: 'select', error: `${f.name} is ${Math.round(f.size / 1048576)} MB. The limit is ${MAX_FILE_BYTES / 1048576} MB: split the clash report into smaller BCF files.` })
+                : void start(f.name, async () => new Uint8Array(await f.arrayBuffer()), index?.data)
+            }
           />
         </div>
         <Card style={{ flex: '1 1 260px' }}>
