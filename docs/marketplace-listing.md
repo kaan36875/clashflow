@@ -1,0 +1,43 @@
+# Marketplace listing (draft)
+
+Copy these fields into the Marketplace listing form (Developer Console → Distribution → Marketplace). Free app, Jira Cloud (Confluence used for reports).
+
+**App name:** Clashflow: BCF coordination for Jira
+
+**Tagline (≤ 80 chars):** Turn BIM clash reports (BCF) into Jira issues and run coordination rounds.
+
+**Category:** Project management · Industry: Architecture, engineering & construction
+
+## Highlights (3)
+1. **Import BCF from any BIM tool.** Navisworks, Solibri, BIMcollab and Revit clash reports (BCF 2.0, 2.1, 3.0) become Jira issues with snapshot, camera, IFC elements, storey and discipline. Files are read in the browser.
+2. **Coordination rounds, not duplicates.** Import next week's file: Clashflow shows what is new, changed, resolved or gone, and updates the same issues. Export back to BCF 2.1 for the modelling tools.
+3. **Meeting-ready with Rovo.** Ask "which clashes on Level 3 are still open?" or "what changed since last round?" in any language, and create the coordination meeting report in Confluence.
+
+## Description
+BIM coordination runs on clash reports, but the follow-up happens in screenshots, Excel sheets and e-mail threads. BCF (BIM Collaboration Format) is the open buildingSMART standard for these issues; Jira does not understand it. Clashflow does.
+
+- Import .bcf / .bcfzip files with a preview: storey and discipline are derived from the IFC elements, statuses, priorities and people are mapped to Jira.
+- Each issue gets a BCF Topic panel: snapshot, viewpoint camera, element types and copyable IFC GUIDs, revision history.
+- Re-import the next round: 3-way field comparison, conflicts are shown (Jira wins unless you choose otherwise), topics missing from the file can be closed.
+- Project overview: open, new, resolved and overdue counts and a storey × discipline matrix that opens the matching issues.
+- Export to BCF 2.1 (validated against the buildingSMART schema). Round trip is idempotent.
+- BIM Coordination Assistant (Rovo agent) and one-click Confluence meeting report.
+- Search with JQL: `issue.property[bcf].storey = "Level 3"`.
+
+Runs entirely on Atlassian: no external servers, no egress, data stays in your site.
+
+## Screenshots (1280×800 or larger)
+1. Import preview (demo round 1): topics with storey, discipline and snapshots.
+2. Round 2 diff: 4 new, 6 resolved, 3 new comments, 1 not in file.
+3. Overview: counts and storey × discipline matrix.
+4. Issue view with the BCF Topic panel.
+5. Rovo agent answer + the Confluence coordination report.
+
+## Links
+- Privacy policy: `<URL of docs/privacy.md once published>`
+- EULA: `<URL of docs/eula.md once published>`
+- Support: `<support e-mail or URL>`
+- Documentation: README / `docs/testing.md`
+
+## Runs on Atlassian
+Manifest has no `permissions.external`, remotes, Connect modules, providers or web triggers; data is in Forge storage and Jira entity properties. The badge is applied automatically to eligible apps; check with `forge eligibility -e production`.

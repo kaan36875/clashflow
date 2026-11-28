@@ -12,8 +12,8 @@ Clashflow ("the app") is a Forge app for Jira Cloud published by <publisher name
 
 ## Where data is stored
 All data stays inside your Atlassian cloud site:
-- Jira issues, comments and attachments created by the app, and Jira issue properties (`bcf`, `bcf-comments`).
-- Forge storage hosted by Atlassian: topic-to-issue mapping, import history, project settings and small snapshot thumbnails.
+- Jira issues, comments and attachments created by the app, Jira issue properties (`bcf`, `bcf-comments`) and a Jira project property with a short summary of the last five import rounds (`clashflow-rounds`).
+- Forge storage hosted by Atlassian: topic-to-issue mapping, import history, project settings, small snapshot thumbnails, and a temporary lookup cache (issue type, priorities, e-mail → Jira account) that is deleted when an import finishes.
 - Confluence pages, only when you ask the app or its Rovo agent to create a coordination report.
 
 The app has **no egress**: it does not send data to any server outside Atlassian, and we have no access to your data. The app uses no tracking, analytics or cookies of its own.

@@ -12,8 +12,8 @@ No files are needed: the app ships with a synthetic demo project (a fictional ho
 8. **Generate coordination report** (Overview) → enter a Confluence space key → opens a meeting report page.
 9. If your site has Rovo: open Rovo chat → **BIM Coordination Assistant** →
    - "Which clashes on Level 3 are still open?"
-   - "3. kattaki yapı-MEP çakışmalarından kimin üstünde kaç tane var?"
-   - "What changed since the last coordination round?"
+   - "Level 3'teki yapı-MEP çakışmalarından kimin üstünde kaç tane var?" (Turkish; storey wording like "3. kat" or "L03" also works)
+   - "What changed since the last coordination round?" / "What's new this week?"
    - "Write this week's coordination meeting report in space <KEY>"
 
 Project settings → **Clashflow (BCF)** maps BCF statuses, priorities and e-mail addresses to Jira.
