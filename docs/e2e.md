@@ -21,3 +21,13 @@ Run on the Rovo demo site and on a plain site without Rovo. Mark ✅ / ❌ with 
 | 15 | Stress: `fixtures/bcf/synthetic/stress-200.bcfzip` | Completes; record the duration | | |
 | 16 | Diagnostics tab: A, A2, B, C, D | Results recorded in `spikes.md` | | |
 | 17 | Keyboard only: tabs, drop zone (Enter), checkboxes, buttons | Usable | | |
+
+## Production run, 28 Nov 2026 (clashflow-demo, app 2.0.x production, new Kanban space HVMC)
+- App tab had to be added: space tabs **+ → Apps → BCF Coordination → Add to navigation**.
+- Load demo project → preview 25 new (storey, discipline, snapshots) → import: 25 created, 2 resolved, **56 s** incl. attachments. ✅
+- Issue panel (Apps icon → BCF Topic): snapshot, chips, elements, GUIDs, camera, .bcfv download, history. ✅ after removing `viewportSize` (panel was fixed at 262 px).
+- Load demo round 2 → 4 new / 9 changed / 15 unchanged / 1 not in file; ticked HVMC-23 → 4 created, 9 updated, 5 resolved, 1 closed, **18 s**. ✅
+- Overview: 21 open, 4 new, 6 resolved this round, 29 total; matrix correct. History: both rounds. ✅
+- Coordination report in COORD: summary, storey × discipline table, new/resolved lists. ✅
+- Export not repeated here (download); verified on the development site (re-import: 29 unchanged).
+- Found: dates followed the browser language (Turkish) while the UI is English → now use the Jira user's locale. Snapshot in the panel capped at 340 px.

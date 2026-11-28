@@ -135,11 +135,25 @@ export function disciplineLozenge(d: string | undefined): React.ReactElement | n
   return <Lozenge appearance={d.includes('×') ? 'removed' : 'default'}>{d}</Lozenge>;
 }
 
+/** The Jira user's locale (from the Forge context), so dates match Jira rather than the browser language. */
+let dateLocale = 'en-US';
+
+export function setDateLocale(locale: string | undefined): void {
+  const tag = locale?.replace('_', '-');
+  if (!tag) return;
+  try {
+    new Intl.DateTimeFormat(tag);
+    dateLocale = tag;
+  } catch {
+    /* unknown tag: keep the default */
+  }
+}
+
 export function formatDate(iso: string | undefined, withTime = false): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
+  return d.toLocaleString(dateLocale, withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
 }
 
 export function plural(n: number, one: string, many = `${one}s`): string {

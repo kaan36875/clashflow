@@ -1,6 +1,7 @@
 // Thin, typed layer over @forge/bridge.
 import { invoke, requestJira, router, view } from '@forge/bridge';
 import type { Result } from '@shared/domain/contract';
+import { setDateLocale } from './components/ui';
 
 export class AppError extends Error {
   constructor(
@@ -44,6 +45,7 @@ export async function callWithRetry<T>(name: string, payload: Record<string, unk
 
 export interface ForgeViewContext {
   siteUrl?: string;
+  locale?: string;
   extension?: {
     project?: { id: string; key: string };
     issue?: { id: string; key: string };
@@ -51,7 +53,9 @@ export interface ForgeViewContext {
 }
 
 export async function getContext(): Promise<ForgeViewContext> {
-  return (await view.getContext()) as ForgeViewContext;
+  const ctx = (await view.getContext()) as ForgeViewContext;
+  setDateLocale(ctx.locale);
+  return ctx;
 }
 
 export function enableTheme(): void {

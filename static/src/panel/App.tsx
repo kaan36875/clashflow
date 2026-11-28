@@ -135,7 +135,7 @@ function BcfPanel({ data }: { data: IssueBcfResponse }) {
   return (
     <Stack gap="m" style={{ padding: `${space.s} 0` }}>
       {snap.src ? (
-        <img src={snap.src} alt={`Snapshot of ${data.summary}`} style={{ width: '100%', maxWidth: '100%', height: 'auto', boxSizing: 'border-box', borderRadius: 6, display: 'block', border: `1px solid ${colors.border}` }} />
+        <img src={snap.src} alt={`Snapshot of ${data.summary}`} style={{ width: '100%', maxWidth: '100%', height: 'auto', maxHeight: 340, objectFit: 'cover', boxSizing: 'border-box', borderRadius: 6, display: 'block', border: `1px solid ${colors.border}` }} />
       ) : (
         <ImagePlaceholder style={{ width: '100%', height: 160 }} label={vp ? 'Snapshot not available' : 'No viewpoint'} />
       )}
