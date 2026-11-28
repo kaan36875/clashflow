@@ -2,29 +2,44 @@
 
 Copy these fields into the Marketplace listing form (Developer Console → Distribution → Marketplace). Free app, Jira Cloud (Confluence used for reports).
 
-**App name:** Clashflow: BCF coordination for Jira
+**App name (≤ 60):** Clashflow: BCF coordination for Jira
 
-**Tagline (≤ 80 chars):** Turn BIM clash reports (BCF) into Jira issues and run coordination rounds.
+**Tagline (≤ 130):** Turn BIM clash reports (BCF) into Jira issues, track every coordination round and send decisions back to your BIM tools.
 
-**Category:** Project management · Industry: Architecture, engineering & construction
+**Category:** Project management · Industry: Architecture, engineering & construction · Price: Free
 
-## Highlights (3)
-1. **Import BCF from any BIM tool.** Navisworks, Solibri, BIMcollab and Revit clash reports (BCF 2.0, 2.1, 3.0) become Jira issues with snapshot, camera, IFC elements, storey and discipline. Files are read in the browser.
-2. **Coordination rounds, not duplicates.** Import next week's file: Clashflow shows what is new, changed, resolved or gone, and updates the same issues. Export back to BCF 2.1 for the modelling tools.
-3. **Meeting-ready with Rovo.** Ask "which clashes on Level 3 are still open?" or "what changed since last round?" in any language, and create the coordination meeting report in Confluence.
+## Highlights (3 required: title ≤ 50, summary ≤ 220, screenshot 1840×900, crop 580×330)
+1. **Title:** Import BCF from any BIM tool
+   **Summary:** Navisworks, Solibri, BIMcollab and Revit clash reports (BCF 2.0, 2.1, 3.0) become Jira issues with snapshot, camera, IFC elements, storey and discipline. Files are read in your browser.
+   **Images:** `docs/marketplace/1-import-preview-1840x900.png`, `highlight-1-import-580x330.png`
+2. **Title:** Coordination rounds, not duplicates
+   **Summary:** Import next week's file and see what is new, changed, resolved or gone. Clashflow updates the same issues, flags conflicting edits and can close topics that left the file.
+   **Images:** `2-round2-diff-1840x900.png`, `highlight-2-rounds-580x330.png`
+3. **Title:** BCF context on every issue
+   **Summary:** The BCF Topic panel shows the snapshot, element types, copyable IFC GUIDs, camera and revision history. Export back to BCF 2.1 with original GUIDs; Rovo agent and Confluence report included.
+   **Images:** `4-issue-panel-1840x900.png`, `highlight-3-panel-580x330.png`
 
-## Description
-BIM coordination runs on clash reports, but the follow-up happens in screenshots, Excel sheets and e-mail threads. BCF (BIM Collaboration Format) is the open buildingSMART standard for these issues; Jira does not understand it. Clashflow does.
+Extra screenshots (with captions ≤ 220): `3-overview-1840x900.png` – "Open issues by storey and discipline, with new, resolved and overdue counts."; `5-confluence-report-1840x900.png` – "One-click coordination meeting report in Confluence."
 
-- Import .bcf / .bcfzip files with a preview: storey and discipline are derived from the IFC elements, statuses, priorities and people are mapped to Jira.
-- Each issue gets a BCF Topic panel: snapshot, viewpoint camera, element types and copyable IFC GUIDs, revision history.
-- Re-import the next round: 3-way field comparison, conflicts are shown (Jira wins unless you choose otherwise), topics missing from the file can be closed.
-- Project overview: open, new, resolved and overdue counts and a storey × discipline matrix that opens the matching issues.
-- Export to BCF 2.1 (validated against the buildingSMART schema). Round trip is idempotent.
-- BIM Coordination Assistant (Rovo agent) and one-click Confluence meeting report.
-- Search with JQL: `issue.property[bcf].storey = "Level 3"`.
+**Logo:** `docs/marketplace/logo-144.png` (transparent) or `logo-144-chiclet.png` · **Banner:** `banner-1120x548.png`
 
-Runs entirely on Atlassian: no external servers, no egress, data stays in your site.
+**Release summary (≤ 80):** First release: BCF import, revision sync, export, Rovo agent, Confluence report
+
+## More details (≤ 1000)
+BIM coordination runs on clash reports, but follow-up happens in screenshots, spreadsheets and e-mail. BCF (BIM Collaboration Format) is the open buildingSMART standard for these issues; Clashflow makes Jira understand it.
+
+- Import .bcf / .bcfzip with a preview; storey and discipline come from the IFC elements.
+- Map BCF statuses, priorities and people to Jira in the project settings.
+- Re-import the next round: new, changed, resolved and missing topics, with conflict handling.
+- Project overview with a storey × discipline matrix; JQL search such as issue.property[bcf].storey = "Level 3".
+- Export to BCF 2.1, validated against the buildingSMART schema.
+- BIM Coordination Assistant for Rovo and a Confluence meeting report.
+
+Runs on Atlassian: no external servers, no egress; data stays in your site.
+
+## Privacy & security tab
+- Scopes: `read:jira-work`, `write:jira-work` (create and update BCF issues, comments, attachments, properties); `read:jira-user` (map BCF e-mail addresses to Jira users); `storage:app` (topic mapping, import history, settings); `read:space:confluence`, `read:page:confluence`, `write:page:confluence` (coordination report pages).
+- Remote hosts: none. Personal data: assignee e-mail addresses and Jira account ids, processed inside the customer's site only.
 
 ## Screenshots
 In `docs/screenshots/` (1532×784, production app on a fresh site, 28 Nov 2026):
