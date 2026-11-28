@@ -82,3 +82,7 @@ JQL works too: `bcfStorey = "Level 3" AND bcfDiscipline = "Structural × MEP" AN
 No external services and no egress. Topic metadata is stored as Jira issue properties, mappings and import history in Forge storage, and files as Jira attachments. See [docs/privacy.md](docs/privacy.md).
 
 Demo data is synthetic. BCF test cases in `fixtures/bcf/buildingsmart` and the XSDs in `fixtures/xsd` are unmodified copies from [buildingSMART/BCF-XML](https://github.com/buildingSMART/BCF-XML), © buildingSMART International, CC BY-ND 4.0 (see `fixtures/NOTICE-buildingSMART.md`).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party fixtures keep their own licence (see above).

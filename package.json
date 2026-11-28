@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Clashflow: BCF coordination for Jira (Atlassian Forge app)",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "commonjs",
   "scripts": {
     "test": "vitest run",
