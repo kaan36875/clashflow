@@ -1,0 +1,1 @@
+The file is parsed right in the browser. Every topic gets its storey and discipline from the IFC elements, and the preview shows exactly what will happen before anything is created. Import, and each clash becomes a Jira issue, with its snapshot, viewpoint, comments, status and due date.

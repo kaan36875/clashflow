@@ -1,0 +1,1 @@
+Decisions go back to the modelling tools as BCF 2.1, with the original GUIDs. Re-importing the export changes nothing. A true round trip.

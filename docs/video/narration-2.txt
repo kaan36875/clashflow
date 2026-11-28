@@ -1,0 +1,1 @@
+Clashflow makes BCF a first-class citizen in Jira. You can import your own file from Navisworks, Solibri, BIMcollab or Revit, or try the demo project.

@@ -1,0 +1,1 @@
+Every week, BIM coordinators run clash detection and export the results as BCF, the open buildingSMART standard. But Jira, where the rest of the project lives, treats a BCF file as just another attachment. So coordination meetings run on screenshots and spreadsheets.

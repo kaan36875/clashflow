@@ -1,6 +1,6 @@
 # Demo video script (target 3:30, hard limit < 5:00)
 
-Synthetic data only (fictional "Harbor View Medical Center"). No real projects, customers or people. No music, or royalty-free only. Upload to YouTube as **Public** (or Unlisted only if the rules allow; Codegeist requires "publicly visible").
+Synthetic data only (fictional "Harbor View Medical Center"). No real projects, customers or people. AI voice-over (texts in `docs/video/narration-N.txt`) and royalty-free background music only; raw recordings go to `video-src/` (git-ignored). Upload to YouTube as **Public** (or Unlisted only if the rules allow; Codegeist requires "publicly visible").
 
 ## Setup before recording
 - Site with **Rovo**: one-atlas-terk.atlassian.net. Install the **production** app there (`forge install -e production -s one-atlas-terk.atlassian.net -p Jira`, then `-p Confluence`) and uninstall the development one, so the tab shows "BCF Coordination" without "Dev".

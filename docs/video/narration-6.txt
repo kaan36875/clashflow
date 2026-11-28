@@ -1,0 +1,1 @@
+And in the meeting, just ask. The BIM Coordination Assistant answers from real issue data, cites the issue keys, and never makes up numbers. It even understands questions in Turkish. Finally: create this week's report. The agent writes the coordination meeting page to Confluence, with a live list of open issues.

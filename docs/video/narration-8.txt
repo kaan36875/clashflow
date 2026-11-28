@@ -1,0 +1,1 @@
+Clashflow is built entirely on Forge and runs on Atlassian. No external servers, and no data leaves your site. Clashflow: BIM coordination, tracked in Jira.
