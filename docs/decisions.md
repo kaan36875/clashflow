@@ -27,3 +27,6 @@
 ## Import lookups are cached per import (Phase 6 performance)
 The browser sends topics to `applyTopics` in batches of 5, and each call used to look up the issue type, the priority list and every assignee again. A 200-topic file made 702 Jira calls (3.5 per topic, 216 of them user searches). These lookups are now kept in KVS under `importcache:<projectId>:<importId>` between batches and deleted by `finishImport`: 429 calls (2.1 per topic). A re-import with no changes makes 7 calls. `tests/stress.test.ts` prints the profile and fails above 12 calls per topic. Setting the `bcf` property in the create request was rejected: it depends on comments and status moves made after creation, so it would still need a second write.
 The import result now shows the run time (record `at` → `finishedAt`, attachment uploads included). Files over 200 MB are refused before being read into the browser.
+
+## Issue panel sizing
+`viewportSize: medium` on `jira:issuePanel` fixed the panel at ~262 px, so the snapshot and details scrolled inside the iframe. It is removed: without it Forge resizes the panel to its content. The panel page also overrides `@atlaskit/css-reset`'s `html, body { height: 100% }` so the measured height follows the content.

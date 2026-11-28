@@ -22,7 +22,6 @@ modules:
       resource: issue-panel
       resolver:
         function: resolver
-      viewportSize: medium
 
   jira:projectSettingsPage:
     - key: clashflow-settings
