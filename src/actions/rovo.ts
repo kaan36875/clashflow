@@ -7,6 +7,7 @@ import { confluenceAsUser, jiraAsUser } from '../jira/client';
 import { getComments, getIssue, getProject, searchJql } from '../jira/issues';
 import { BCF_LABEL } from '../../shared/domain/model';
 import { forgeStore, keys } from '../storage/kvs';
+import { logError } from '../log';
 import type { AppCtx, ProjectRef } from '../domain/context';
 import { getImportRecord, listImports } from '../domain/importer';
 import { getIssueBcf } from '../domain/issue';
@@ -53,7 +54,7 @@ async function run(name: string, fn: () => Promise<string>): Promise<string> {
   try {
     return await fn();
   } catch (e) {
-    console.error(`action ${name} failed`, e);
+    logError(`action ${name} failed`, e);
     return `ERROR: ${e instanceof Error ? e.message : String(e)}`;
   }
 }

@@ -166,6 +166,13 @@ export async function setProjectProperty(c: RestClient, projectIdOrKey: string, 
   await c.put(route`/rest/api/3/project/${projectIdOrKey}/properties/${key}`, value);
 }
 
+/** Whether the calling user holds every given project permission (asUser client). */
+export async function hasProjectPermissions(c: RestClient, projectId: string, permissions: string[]): Promise<boolean> {
+  const q = new URLSearchParams({ projectId, permissions: permissions.join(',') });
+  const r = await c.get<{ permissions?: Record<string, { havePermission?: boolean }> }>(route`/rest/api/3/mypermissions?${q}`);
+  return permissions.every((k) => r.permissions?.[k]?.havePermission === true);
+}
+
 export async function getProjectProperty<T>(c: RestClient, projectIdOrKey: string, key: string): Promise<T | undefined> {
   const r = await c.maybe<{ key: string; value: T }>(route`/rest/api/3/project/${projectIdOrKey}/properties/${key}`);
   return r?.value;

@@ -26,13 +26,13 @@ Personal data: e-mail addresses that appear in BCF files and Atlassian accountId
 
 ## Access and authentication
 - All Jira/Confluence calls go through Forge (`api.asUser()`), so users only see and change what their own Jira/Confluence permissions allow.
-- One write uses `api.asApp()`: the `clashflow-rounds` project property (import round summary), so the agent can read it from the Confluence installation.
+- One write uses `api.asApp()`: the `clashflow-rounds` project property (import round summary), so the agent can read it from the Confluence installation. Before it, the app checks with `GET /rest/api/3/mypermissions` (as the user) that the user has `BROWSE_PROJECTS` and `EDIT_ISSUES` in that project; otherwise nothing is written (`tests/permissions.test.ts`).
 - Scopes: `read:jira-work`, `write:jira-work` (issues, comments, attachments, properties); `read:jira-user` (match BCF e-mails to Jira users); `storage:app` (Forge storage); `read:space:confluence`, `read:page:confluence`, `write:page:confluence` (find the space and create the report page). No admin scopes.
 - Input validation with zod on every resolver call (Rovo action inputs are checked and treated as plain strings); ZIP bomb guard and size limits on BCF parsing; XML parsed without external entity resolution (fast-xml-parser).
 
 ## Encryption, logging, retention, deletion
 - Encryption in transit and at rest: provided by the Atlassian platform (Forge storage, Jira, Confluence); the app adds no other store.
-- Logging: Forge platform logs only; the app logs error messages on failures (no file contents, no bulk personal data). Logs are retained by Atlassian per Forge policy.
+- Logging: Forge platform logs only. On failures the app logs the error type, HTTP status and API path (`src/log.ts`); error messages, response bodies, file contents and personal data are never logged. Logs are retained by Atlassian per Forge policy.
 - Retention: data stays while the issues/pages exist and the app is installed. Uninstalling removes Forge storage per Atlassian policy; issues, comments, attachments, properties and pages remain the customer's and can be deleted in Jira/Confluence.
 - Deletion requests: customers delete issues/pages themselves; Forge storage is removed on uninstall. Contact for requests: kaanbeyazkilic@gmail.com.
 

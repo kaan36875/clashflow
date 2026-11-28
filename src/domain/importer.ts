@@ -33,10 +33,12 @@ import {
   searchJql,
   setIssueProperty,
   setProjectProperty,
+  hasProjectPermissions,
   transitionToCategory,
   type JiraIssue,
 } from '../jira/issues';
 import { keys } from '../storage/kvs';
+import { logError } from '../log';
 import { loadSettings, priorityNameSet, resolveIssueTypeId, UserResolver, type AppCtx } from './context';
 import type { ApplyResult, ImportListItem, ImportRecord, IssueRef } from '../../shared/domain/contract';
 import { buildProperty, commentAdf, createFields, descriptionAdf, descriptionText, historyEntry, type CreateContext } from './mapping';
@@ -245,9 +247,12 @@ export async function publishRounds(ctx: AppCtx): Promise<void> {
     const value = { schema: 1 as const, rounds: local.slice(0, count).map((r) => compactRecord(r, cap)) };
     if (jsonBytes(value) > MAX_PROPERTY_BYTES) continue;
     try {
+      // The write runs asApp (project properties need project admin), so first make sure the
+      // user who ran the import may edit issues in this project.
+      if (ctx.appJira && !(await hasProjectPermissions(ctx.jira, ctx.project.id, ['BROWSE_PROJECTS', 'EDIT_ISSUES']))) return;
       await setProjectProperty(ctx.appJira ?? ctx.jira, ctx.project.id, ROUNDS_PROPERTY_KEY, value);
     } catch (e) {
-      console.warn('Could not mirror import rounds to the project property', e);
+      logError('Could not mirror import rounds to the project property', e);
     }
     return;
   }
