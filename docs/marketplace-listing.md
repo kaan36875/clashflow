@@ -37,8 +37,8 @@ In `docs/screenshots/` (1532×784, production app on a fresh site, 28 Nov 2026):
 Missing: a Rovo agent answer (the production site has no Rovo). Take it on a Rovo site if the listing needs it.
 
 ## Links
-- Privacy policy: https://clashflow-demo.atlassian.net/wiki/spaces/CLASHFLOW/pages/622593/Clashflow+privacy+policy (Confluence copy of `docs/privacy.md`; must be publicly readable)
-- EULA: https://clashflow-demo.atlassian.net/wiki/spaces/CLASHFLOW/pages/655361/Clashflow+end+user+license+agreement (Confluence copy of `docs/eula.md`; must be publicly readable)
+- Privacy policy: https://github.com/kaan36875/clashflow/blob/main/docs/privacy.md
+- EULA: https://github.com/kaan36875/clashflow/blob/main/docs/eula.md
 - Support: kaanbeyazkilic@gmail.com
 - Vendor: Kaan Beyazkılıç
 - Documentation: README / `docs/testing.md`
