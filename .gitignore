@@ -7,3 +7,4 @@ coverage/
 .DS_Store
 fixtures/tmp/
 video-src/
+__pycache__/
