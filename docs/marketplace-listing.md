@@ -34,8 +34,8 @@ Runs entirely on Atlassian: no external servers, no egress, data stays in your s
 5. Rovo agent answer + the Confluence coordination report.
 
 ## Links
-- Privacy policy: `<URL of docs/privacy.md once published>`
-- EULA: `<URL of docs/eula.md once published>`
+- Privacy policy: https://clashflow-demo.atlassian.net/wiki/spaces/CLASHFLOW/pages/622593/Clashflow+privacy+policy (Confluence copy of `docs/privacy.md`; must be publicly readable)
+- EULA: https://clashflow-demo.atlassian.net/wiki/spaces/CLASHFLOW/pages/655361/Clashflow+end+user+license+agreement (Confluence copy of `docs/eula.md`; must be publicly readable)
 - Support: kaanbeyazkilic@gmail.com
 - Vendor: Kaan Beyazkılıç
 - Documentation: README / `docs/testing.md`
