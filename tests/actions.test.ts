@@ -106,6 +106,15 @@ describe('Rovo actions', () => {
     expect(out).toContain('Storeys in this project: Basement, Level 1, Level 2, Level 3, Roof.');
     expect(out).toMatch(/Created in Jira since 2026-12-08: \d+/);
     expect(out).toContain('NEW IN THIS ROUND: 4');
+    // The exact keys of the latest round, not a sample of recently created issues.
+    const fake = h.fake as FakeJira;
+    const newBlock = out.split('NEW IN THIS ROUND (4, list exactly these):\n')[1]!.split('\nRESOLVED')[0]!;
+    const newKeys = newBlock.match(/HVMC-\d+/g) ?? [];
+    expect(newKeys).toHaveLength(4);
+    for (const k of newKeys) expect(fake.byKey(k)!.properties.bcf).toBeDefined();
+    const created2 = [...fake.issues.values()].slice(-4).map((i) => i.key).sort();
+    expect([...newKeys].sort()).toEqual(created2);
+    expect(out).toMatch(/RESOLVED\/CLOSED IN THIS ROUND \(\d+, list exactly these\):\n- HVMC-\d+/);
   });
 
   it('compare rounds: new, resolved and counts with keys', async () => {

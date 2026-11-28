@@ -154,6 +154,19 @@ export async function getBcfIssueContext(payload: RovoPayload): Promise<string> 
   });
 }
 
+/** The exact issues of the latest round, so the agent never fills "new" or "resolved" lists from other data. */
+function roundLists(issues: OverviewIssue[], latest: ImportRecord | undefined): string[] {
+  if (!latest) return [];
+  const fresh = issues.filter((i) => i.createdInImport === latest.importId);
+  const gone = [...latest.resolved, ...latest.closed];
+  return [
+    `NEW IN THIS ROUND (${fresh.length}, list exactly these):`,
+    ...(fresh.length ? fresh.slice(0, 30).map((i) => `- ${line(i)}`) : ['- none']),
+    `RESOLVED/CLOSED IN THIS ROUND (${gone.length}, list exactly these):`,
+    ...(gone.length ? gone.slice(0, 30).map((i) => `- ${i.key} ${i.title}${i.detail ? ` — ${i.detail}` : ''}`) : ['- none']),
+  ];
+}
+
 export async function summarizeCoordinationStatus(payload: RovoPayload): Promise<string> {
   return run('summarize-coordination-status', async () => {
     const ctx = await resolveProject(payload);
@@ -166,6 +179,7 @@ export async function summarizeCoordinationStatus(payload: RovoPayload): Promise
       ov.latestImport
         ? `Latest coordination round: ${ov.latestImport.fileName} imported ${ov.latestImport.at.slice(0, 10)}. NEW IN THIS ROUND: ${ov.newThisRound}. RESOLVED/CLOSED IN THIS ROUND: ${ov.resolvedThisRound}. (Use these numbers for "new this week / this round".)`
         : 'No import rounds recorded.',
+      ...roundLists(issues, ov.latestImport),
       `Storeys in this project: ${ov.storeys.join(', ')}.`,
       `Disciplines: ${ov.disciplines.join(', ')}.`,
       'Open issues by storey (open/total per discipline):',
