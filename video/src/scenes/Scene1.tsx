@@ -18,7 +18,8 @@ const F13 = S.startOf('1.3');
 const AT_BCF = F11 + sec(wordStart(S.line('1.1').n, 'BCF'));
 const AT_SCREENSHOTS = F13 + sec(wordStart(S.line('1.3').n, 'screenshots'));
 const AT_SPREADSHEETS = F13 + sec(wordStart(S.line('1.3').n, 'spreadsheets'));
-const AT_WHO = S.endOf('1.3') - 3;
+// Held a beat after the voice so "Issue lists → Excel" stays readable (≥ 1.5 s).
+const AT_WHO = S.endOf('1.3') + sec(0.85);
 
 /** Frame of the "Who has this clash?" still used for review. */
 export const SCENE1_WHO_STILL = S.durationInFrames - 8;

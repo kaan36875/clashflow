@@ -16,6 +16,46 @@ export type Narration = {
 
 export const NARRATION: Narration[] = [
   {
+    "id": "0.1",
+    "file": "narration-0-1.mp3",
+    "text": "Here's how we got there.",
+    "durationSec": 1.411,
+    "speechStartSec": 0,
+    "speechEndSec": 1.411,
+    "pauses": []
+  },
+  {
+    "id": "0.2",
+    "file": "narration-0-2.mp3",
+    "text": "I'm a civil engineer on a Revit reinforcement modelling team.",
+    "durationSec": 3.553,
+    "speechStartSec": 0,
+    "speechEndSec": 3.553,
+    "pauses": []
+  },
+  {
+    "id": "0.3",
+    "file": "narration-0-3.mp3",
+    "text": "On a building project, the structural, mechanical and architectural models collide in hundreds of places, and every week someone has to track who fixes which one.",
+    "durationSec": 10.527,
+    "speechStartSec": 0,
+    "speechEndSec": 10.318,
+    "pauses": [
+      [
+        1.205,
+        1.454
+      ],
+      [
+        6.292,
+        6.671
+      ],
+      [
+        7.591,
+        7.794
+      ]
+    ]
+  },
+  {
     "id": "1.1",
     "file": "narration-1-1.mp3",
     "text": "Every week, BIM coordinators run clash detection and export the results as BCF, the open buildingSMART standard.",

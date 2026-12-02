@@ -30,7 +30,9 @@ const W_ONE = word('5.2', 'one');
 const W_OVERVIEW = word('5.3', 'overview');
 const W_CLICK = word('5.3', 'click');
 /** Counters leave shortly after "five", then the Changed tab is shown. */
-const STATS_EXIT = W_FIVE + 0.5;
+const STATS_EXIT = W_FIVE + 0.7;
+/** Cut to the "Not in file" row: late enough that "5 resolved" stays readable (≥ 1.5 s). */
+const NOT_IN_FILE_AT = W_ONE + 1.0;
 const ENTER = end('5.1') - 0.5;
 const PREVIEW_AT = T52 + 0.2;
 const RESULT_AT = T53 + 2.2;
@@ -44,7 +46,7 @@ const SEGMENTS = retime(
     { out: PREVIEW_AT, src: 10.3 }, // compare with Jira
     { out: STATS_EXIT - 0.2, src: 24.6, cut: true }, // "Changed (9)" tab
     { out: STATS_EXIT + 0.6, src: 25.8 },
-    { out: W_ONE - 0.3, src: 31.9, cut: true }, // "Not in file (1)"
+    { out: NOT_IN_FILE_AT, src: 32.5, cut: true }, // "Not in file (1)", row already shown
     { out: T53 - 0.2, src: 37.6, cut: true }, // Import 13 topics
     { out: T53 + 0.5, src: 38.4 },
     { out: RESULT_AT, src: 62.3 }, // progress at 4x
@@ -61,7 +63,7 @@ const CAMERA: CamKey[] = [
   { t: 0 },
   { t: PREVIEW_AT + 0.1, box: R.targets.previewCounts.box, pad: 0.92 },
   { t: STATS_EXIT - 0.1, box: { x: 384, y: 600, w: 1400, h: 400 }, pad: 0.95 },
-  { t: W_ONE - 0.2, box: { x: 384, y: 500, w: 1400, h: 160 }, pad: 0.92 },
+  { t: NOT_IN_FILE_AT + 0.05, box: { x: 384, y: 500, w: 1400, h: 160 }, pad: 0.92, dur: 0.5 },
   { t: T53 - 0.3 },
   { t: RESULT_AT + 0.1, box: { x: 384, y: 200, w: 1400, h: 192 }, pad: 0.92 },
   { t: W_OVERVIEW - 0.4 },
@@ -72,8 +74,8 @@ const CAMERA: CamKey[] = [
 const STATS: { value: number; label: string; color: string; at: number }[] = [
   { value: 4, label: 'new', color: C.blue, at: W_FOUR },
   { value: 9, label: 'changed', color: C.white, at: W_NINE },
-  { value: 15, label: 'unchanged', color: C.white, at: W_NINE + 0.25 },
-  { value: 1, label: 'gone', color: C.red, at: W_NINE + 0.5 },
+  { value: 15, label: 'unchanged', color: C.white, at: W_NINE + 0.12 },
+  { value: 1, label: 'gone', color: C.red, at: W_NINE + 0.25 },
 ];
 
 export const Scene5: React.FC = () => {
@@ -94,8 +96,8 @@ export const Scene5: React.FC = () => {
 
       <TopBar items={[{ text: 'Open clashes by storey × discipline', from: sec(W_OVERVIEW) }]} />
       <BrowserFrame content={R.content} segments={SEGMENTS} camera={CAMERA} enterAt={sec(ENTER)} dim={dim}>
-        <Callout text="5 resolved" box={R.targets.changesColumn.box} from={sec(Math.max(word('5.2', 'resolved'), STATS_EXIT + 0.3))} to={sec(W_ONE - 0.4)} side="top" distance={60} />
-        <Callout text="Gone from the model" box={R.targets.notInFileRow.box} from={sec(W_ONE + 0.2)} to={sec(T53 - 0.3)} side="bottom" distance={90} />
+        <Callout text="5 resolved" box={R.targets.changesColumn.box} from={sec(Math.max(word('5.2', 'resolved'), STATS_EXIT + 0.3))} to={sec(NOT_IN_FILE_AT - 0.1)} side="top" distance={60} />
+        <Callout text="Gone from the model" box={R.targets.notInFileRow.box} from={sec(NOT_IN_FILE_AT + 0.2)} to={sec(T53 - 0.3)} side="bottom" distance={90} />
         <Callout text="Opens in Jira" box={CELL} from={sec(W_CLICK)} side="bottom" distance={90} />
       </BrowserFrame>
 

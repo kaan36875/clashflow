@@ -58,7 +58,7 @@ export const Scene4: React.FC = () => (
     <TopBar items={[{ text: 'Every issue keeps its BIM context', from: sec(T41) }]} />
     <BrowserFrame content={R.content} segments={SEGMENTS} camera={CAMERA} enterAt={0}>
       <Callout text="IFC GUIDs" box={R.targets.ifcGuids.box} from={sec(W_GUIDS)} to={sec(W_REVISION - 0.4)} side="right" distance={70} />
-      <Callout text="Camera" box={R.targets.camera.box} from={sec(W_CAMERA)} to={sec(W_REVISION - 0.4)} side="right" distance={70} />
+      <Callout text="Camera" box={R.targets.camera.box} from={sec(Math.min(W_CAMERA, W_REVISION - 0.4 - 1.6))} to={sec(W_REVISION - 0.4)} side="right" distance={70} />
       <Callout text="Revision history" box={R.targets.revisionHistory.box} from={sec(W_REVISION + 0.5)} side="right" distance={70} />
     </BrowserFrame>
     <Captions lines={S.lines} />

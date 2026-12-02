@@ -12,6 +12,13 @@ const START_AT = 4;
 const LOOP_FROM = 76;
 const LOOP_TO = 44;
 const XFADE = 0.25;
+/**
+ * Cold open: the song keeps its original length and ends on the end card as before (see SONG_FROM in
+ * Main.tsx). Before it, we play a piece of the main section (energetic, fits the teaser) that
+ * cross-fades into the song's start. CHECK BY EAR: this join has not been listened to.
+ */
+const COLD_OPEN_FROM = LOOP_TO;
+const COLD_OPEN_XFADE = 0.5;
 
 /** Music level under the voice (about 10 dB below the narration) and in intro/outro. */
 export const MUSIC_UNDER_VOICE = 0.07;
@@ -19,15 +26,18 @@ export const MUSIC_OPEN = 0.2;
 
 type Props = {
   durationInFrames: number;
+  /** Global frame where the song starts; everything before it is the cold-open cue. */
+  songFrom: number;
   /** Global frame where the first sentence starts / the last sentence ends. */
   voiceFrom: number;
   voiceUntil: number;
 };
 
 /** Quiet music bed for the whole video, edited so the track's own ending lands on the end card. */
-export const BackgroundMusic: React.FC<Props> = ({ durationInFrames, voiceFrom, voiceUntil }) => {
+export const BackgroundMusic: React.FC<Props> = ({ durationInFrames, songFrom, voiceFrom, voiceUntil }) => {
   const ramp = sec(0.6);
-  const jumpAt = sec(LOOP_FROM - START_AT); // video frame where the loop happens
+  const jumpAt = songFrom + sec(LOOP_FROM - START_AT); // video frame where the loop happens
+  const cx = sec(COLD_OPEN_XFADE);
   const x = sec(XFADE);
 
   const level = (f: number): number => {
@@ -40,11 +50,24 @@ export const BackgroundMusic: React.FC<Props> = ({ durationInFrames, voiceFrom, 
 
   return (
     <>
-      <Sequence durationInFrames={jumpAt + x} name="Music (start → loop)" layout="none">
+      {songFrom > 0 ? (
+        <Sequence durationInFrames={songFrom + cx} name="Music (cold open)" layout="none">
+          <Audio
+            src={staticFile(FILE)}
+            trimBefore={sec(COLD_OPEN_FROM)}
+            volume={(f) => level(f) * interpolate(f, [songFrom, songFrom + cx], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+          />
+        </Sequence>
+      ) : null}
+      <Sequence from={songFrom} durationInFrames={jumpAt - songFrom + x} name="Music (start → loop)" layout="none">
         <Audio
           src={staticFile(FILE)}
           trimBefore={sec(START_AT)}
-          volume={(f) => level(f) * interpolate(f, [jumpAt, jumpAt + x], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+          volume={(f) =>
+            level(f + songFrom) *
+            interpolate(f, [0, songFrom > 0 ? cx : 0], [songFrom > 0 ? 0 : 1, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) *
+            interpolate(f + songFrom, [jumpAt, jumpAt + x], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+          }
         />
       </Sequence>
       <Sequence from={jumpAt} durationInFrames={durationInFrames - jumpAt} name="Music (loop → end)" layout="none">

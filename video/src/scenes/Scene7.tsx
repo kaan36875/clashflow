@@ -29,6 +29,7 @@ const SEGMENTS = retime(
     { out: 0, src: 2.6 },
     { out: 1.6, src: 7.3 }, // click "Export .bcfzip"
     { out: DOWNLOADED_AT, src: 23.4 }, // export progress at 4x
+    { out: DOWNLOADED_AT + 2.0, src: 25.9, hold: true }, // hold before the recording clicks "Import" (26.5 s)
     { out: T72 - 0.3, src: 36.2, cut: true }, // "Import another file"
     { out: PREVIEW_AT, src: 45.3 }, // re-import the exported file at 4x
     { out: END, src: 50 },
@@ -49,7 +50,7 @@ export const Scene7: React.FC = () => (
     <AnimatedBackground />
     <TopBar items={[{ text: 'Back to the model as BCF 2.1', from: sec(T71) }]} />
     <BrowserFrame content={R.content} segments={SEGMENTS} camera={CAMERA} enterAt={0}>
-      <Callout text="Original GUIDs kept" box={{ x: 384, y: 333, w: 1200, h: 22 }} from={sec(word('7.1', 'GUIDs'))} to={sec(T72 - 0.4)} side="bottom" distance={80} />
+      <Callout text="Original GUIDs kept" box={{ x: 384, y: 333, w: 1200, h: 22 }} from={sec(Math.min(word('7.1', 'GUIDs'), T72 - 0.4 - 1.5))} to={sec(T72 - 0.4)} side="bottom" distance={80} />
     </BrowserFrame>
     <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 200 }}>
       <Stamp text="A true round trip." from={sec(word('7.2', 'true'))} color={C.blue} size={74} rotate={-5} onLight />

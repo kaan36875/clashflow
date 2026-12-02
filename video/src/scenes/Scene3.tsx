@@ -65,7 +65,7 @@ export const Scene3: React.FC = () => {
         ]}
       />
       <BrowserFrame content={R.content} segments={SEGMENTS} camera={CAMERA} enterAt={0} dim={dim}>
-        <Callout text="Snapshot" box={R.targets.snapshotColumn.box} from={sec(word('3.2', 'IFC'))} to={CALLOUT_END} side="top" distance={70} />
+        <Callout text="Snapshot" box={R.targets.snapshotColumn.box} from={Math.min(sec(word('3.2', 'IFC')), CALLOUT_END - sec(1.6))} to={CALLOUT_END} side="top" distance={70} />
         <Callout text="Storey" box={R.targets.storeyColumn.box} from={sec(word('3.2', 'storey'))} to={CALLOUT_END} side="top" distance={60} />
         <Callout text="Discipline" box={R.targets.disciplineColumn.box} from={sec(word('3.2', 'discipline'))} to={CALLOUT_END} side="top" distance={140} />
       </BrowserFrame>

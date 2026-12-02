@@ -4,6 +4,7 @@ import { AbsoluteFill } from 'remotion';
 import { BackgroundMusic } from './components/BackgroundMusic';
 import { TRANSITION_FRAMES, type SceneSchedule } from './schedule';
 import { sec } from './theme';
+import { Scene0, SCENE0 } from './scenes/Scene0';
 import { Scene1, SCENE1 } from './scenes/Scene1';
 import { Scene2, SCENE2 } from './scenes/Scene2';
 import { Scene3, SCENE3 } from './scenes/Scene3';
@@ -17,6 +18,7 @@ import { lightSweep, whipPan, zoomThrough } from './transitions';
 type Entry = { id: string; comp: React.FC; schedule: SceneSchedule };
 
 export const SCENE_LIST: Entry[] = [
+  { id: 'Scene0', comp: Scene0, schedule: SCENE0 },
   { id: 'Scene1', comp: Scene1, schedule: SCENE1 },
   { id: 'Scene2', comp: Scene2, schedule: SCENE2 },
   { id: 'Scene3', comp: Scene3, schedule: SCENE3 },
@@ -27,8 +29,8 @@ export const SCENE_LIST: Entry[] = [
   { id: 'Scene8', comp: Scene8, schedule: SCENE8 },
 ];
 
-// Transition after scene i (1→2, 2→3, …).
-const TRANSITIONS = [zoomThrough, lightSweep, whipPan, zoomThrough, lightSweep, whipPan, zoomThrough];
+// Transition after scene i (0→1, 1→2, …).
+const TRANSITIONS = [whipPan, zoomThrough, lightSweep, whipPan, zoomThrough, lightSweep, whipPan, zoomThrough];
 
 export const MAIN_DURATION =
   SCENE_LIST.reduce((acc, s) => acc + s.schedule.durationInFrames, 0) - TRANSITIONS.length * TRANSITION_FRAMES;
@@ -43,7 +45,14 @@ const LAST = LAST_SCENE.lines[LAST_SCENE.lines.length - 1];
 const VOICE_FROM = sec(FIRST.voiceStart);
 const VOICE_UNTIL = SCENE_OFFSETS[SCENE_OFFSETS.length - 1] + sec(LAST.voiceEnd);
 
-/** The full demo: eight scenes joined by fast transitions, over a quiet music bed. */
+/**
+ * The music was edited for the original 3922-frame cut (Scenes 1–8), so that the song's own ending lands
+ * on the end card. Anchor the song to the end of the video; everything before it is the cold-open cue.
+ */
+const SONG_FRAMES = 3922;
+const SONG_FROM = Math.max(0, MAIN_DURATION - SONG_FRAMES);
+
+/** The full demo: cold open + eight scenes joined by fast transitions, over a quiet music bed. */
 export const Main: React.FC = () => (
   <AbsoluteFill>
     <TransitionSeries>
@@ -58,6 +67,6 @@ export const Main: React.FC = () => (
         </React.Fragment>
       ))}
     </TransitionSeries>
-    <BackgroundMusic durationInFrames={MAIN_DURATION} voiceFrom={VOICE_FROM} voiceUntil={VOICE_UNTIL} />
+    <BackgroundMusic durationInFrames={MAIN_DURATION} songFrom={SONG_FROM} voiceFrom={VOICE_FROM} voiceUntil={VOICE_UNTIL} />
   </AbsoluteFill>
 );

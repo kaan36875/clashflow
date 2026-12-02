@@ -1,4 +1,5 @@
-import { narrationById, type Narration } from './narration';
+import type { Narration } from './narration';
+import { lineById } from './narrationPlaceholders';
 import { FPS, sec } from './theme';
 import { wordStart } from './wordTiming';
 
@@ -45,7 +46,7 @@ export const scheduleScene = (plan: ScenePlan): SceneSchedule => {
   const lines: PlacedLine[] = [];
   let cursor = plan.leadIn;
   plan.ids.forEach((id, i) => {
-    const n = narrationById(id);
+    const n = lineById(id);
     if (i > 0) cursor += SENTENCE_GAP;
     cursor += plan.extraBefore?.[id] ?? 0;
     const clipStart = Math.max(0, n.speechStartSec - PRE_ROLL);
@@ -82,14 +83,18 @@ export const scheduleScene = (plan: ScenePlan): SceneSchedule => {
 /** Transition length between scenes (frames). Lead-ins are ≥ this so no voice falls inside a transition. */
 export const TRANSITION_FRAMES = 15;
 
+/** Cold-open teaser at the start of Scene 0 (no voice, music only): agent answer, then the Confluence report. */
+export const TEASER_SEC = 3.0;
+
 export const SCENE_PLANS = {
-  1: { leadIn: 1.9, ids: ['1.1', '1.2', '1.3'], tail: 1.0 },
+  0: { leadIn: TEASER_SEC + 0.3, ids: ['0.1', '0.2', '0.3'], extraBefore: { '0.2': 0.3 }, tail: 1.4 },
+  1: { leadIn: 1.9, ids: ['1.1', '1.2', '1.3'], tail: 3.0 },
   2: { leadIn: 0.6, ids: ['2.1', '2.2'] },
   3: { leadIn: 0.6, ids: ['3.1', '3.2', '3.3'] },
-  4: { leadIn: 0.6, ids: ['4.1'] },
+  4: { leadIn: 0.6, ids: ['4.1'], tail: 1.8 },
   5: { leadIn: 0.6, ids: ['5.1', '5.2', '5.3'] },
-  6: { leadIn: 0.6, ids: ['6.1', '6.2', '6.3', '6.4', '6.5'] },
-  7: { leadIn: 0.6, ids: ['7.1', '7.2'] },
+  6: { leadIn: 0.6, ids: ['6.1', '6.2', '6.3', '6.4', '6.5'], extraBefore: { '6.3': 1.2, '6.4': 1.5, '6.5': 1.0 } },
+  7: { leadIn: 0.6, ids: ['7.1', '7.2'], extraBefore: { '7.2': 0.9 }, tail: 0.9 },
   8: { leadIn: 0.6, ids: ['8.1', '8.2', '8.3'], tail: 3.0 },
 } satisfies Record<number, ScenePlan>;
 
